@@ -1,0 +1,20 @@
+Original worked example:
+execution order = [2, 1, 3, 4]
+waiting times = [0, 1, 11, 13]
+turnaround times = [1, 11, 13, 14]
+average waiting time = 6.25
+average turnaround time = 9.75
+
+Boundary example:
+execution order = [1]
+waiting times = [0]
+turnaround times = [5]
+average waiting time = 0.0
+average turnaround time = 5.0
+
+Equal-priority tie-break:
+execution order = [3, 9]
+waiting times = [0, 2]
+turnaround times = [2, 3]
+average waiting time = 1.0
+average turnaround time = 2.5

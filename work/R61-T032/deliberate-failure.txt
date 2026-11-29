@@ -1,0 +1,20 @@
+FAIL: Published results differ from expected values.
+Expected: {'original': {'execution order': '[2, 1, 3, 4]', 'waiting times': '[0, 1, 11, 14]', 'turnaround times': '[1, 11, 13, 14]', 'average waiting time': '6.25', 'average turnaround time': '9.75'}, 'boundary': {'execution order': '[1]', 'waiting times': '[0]', 'turnaround times': '[5]', 'average waiting time': '0.0', 'average turnaround time': '5.0'}, 'tie': {'execution order': '[3, 9]', 'waiting times': '[0, 2]', 'turnaround times': '[2, 3]', 'average waiting time': '1.0', 'average turnaround time': '2.5'}}
+Actual:   {'original': {'execution order': '[2, 1, 3, 4]', 'waiting times': '[0, 1, 11, 13]', 'turnaround times': '[1, 11, 13, 14]', 'average waiting time': '6.25', 'average turnaround time': '9.75'}, 'boundary': {'execution order': '[1]', 'waiting times': '[0]', 'turnaround times': '[5]', 'average waiting time': '0.0', 'average turnaround time': '5.0'}, 'tie': {'execution order': '[3, 9]', 'waiting times': '[0, 2]', 'turnaround times': '[2, 3]', 'average waiting time': '1.0', 'average turnaround time': '2.5'}}
+original execution order = [2, 1, 3, 4]
+original waiting times = [0, 1, 11, 13]
+original turnaround times = [1, 11, 13, 14]
+original average waiting time = 6.25
+original average turnaround time = 9.75
+boundary execution order = [1]
+boundary waiting times = [0]
+boundary turnaround times = [5]
+boundary average waiting time = 0.0
+boundary average turnaround time = 5.0
+tie execution order = [3, 9]
+tie waiting times = [0, 2]
+tie turnaround times = [2, 3]
+tie average waiting time = 1.0
+tie average turnaround time = 2.5
+
+Deliberate wrong expectation exit code: 1 (non-zero as required)

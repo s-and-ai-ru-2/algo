@@ -63,45 +63,68 @@ Insertion sort can be compared to sorting a deck of cards. You start with an emp
 
 ## How Insertion Sort Works?
 
-Let's understand how the Insertion Sort algorithm works with an example:
+Let's use the same array throughout this example: `arr = [12, 11, 13, 5, 6]`. We want to sort it in ascending order. The first item starts the sorted part; each next item is inserted into its correct place.
 
-Consider an array `arr = [12, 11, 13, 5, 6]` that we want to sort in ascending order using the Insertion Sort algorithm.
+1. Start with `[12]` sorted and `[11, 13, 5, 6]` not yet processed.
+2. Take `11`. Shift `12` one place right, then put `11` in the open position: `[11, 12, 13, 5, 6]`.
+3. Take `13`. It is already greater than `12`, so the array stays `[11, 12, 13, 5, 6]`.
+4. Take `5`. Shift `13`, `12`, and `11` right, then put `5` at the beginning: `[5, 11, 12, 13, 6]`.
+5. Take `6`. Shift `13`, `12`, and `11` right, then put `6` after `5`: `[5, 6, 11, 12, 13]`.
 
-1. **Initial Array:** `[12, 11, 13, 5, 6]`
-2. **Step 1:** Start from the second element (index 1) and compare it with the previous element.
-   - Compare `11` with `12`. Since `11` is smaller, swap them.
-   - **Array after Step 1:** `[11, 12, 13, 5, 6]`
-   - The array is partially sorted from index 0 to 1.
-   - The current array looks like this: `[11, 12, 13, 5, 6]`
-   - The sorted part is `[11, 12]`, and the unsorted part is `[13, 5, 6]`.
-   - The key element is `13`.
-   - The key element is compared with the elements in the sorted part.
-   - Since `13` is greater than `12`, no swap is needed.
-   - The array remains the same: `[11, 12, 13, 5, 6]`
-   - The array is partially sorted from index 0 to 2.
-   - The current array looks like this: `[11, 12, 13, 5, 6]`
-   - The sorted part is `[11, 12, 13]`, and the unsorted part is `[5, 6]`.
-   - The key element is `5`.
-   - The key element is compared with the elements in the sorted part.
-   - Since `5` is smaller than `13`, `12`, and `11`, it is moved to the left.
-   - **Array after Step 1:** `[5, 11, 12, 13, 6]`
-   - The array is partially sorted from index 0 to 3.
-   - The current array looks like this: `[5, 11, 12, 13, 6]`
-   - The sorted part is `[5, 11, 12, 13]`, and the unsorted part is `[6]`.
-   - The key element is `6`.
-   - The key element is compared with the elements in the sorted part.
-   - Since `6` is smaller than `13`, it is moved to the left.
-   - Since `6` is smaller than `12`, it is moved to the left.
-   - Since `6` is smaller than `11`, it is moved to the left.
-   - **Array after Step 1:** `[5, 6, 11, 12, 13]`
-   - The array is now sorted.
-   - The sorted array is `[5, 6, 11, 12, 13]`.
+The final sorted array is `[5, 6, 11, 12, 13]`. Here is runnable Python for the original shifting method and a second insertion-sort method that moves the key left by swapping it with one neighbor at a time. Both use the same fixture; the empty list shows the boundary case (with no elements to sort).
 
-3. **Final Sorted Array:** `[5, 6, 11, 12, 13]`
-4. The array is now sorted in ascending order using the Insertion Sort algorithm.
-5. The time complexity of the Insertion Sort algorithm is ***O(n<sup>2</sup>)*** in the worst-case scenario.
-6. The space complexity of the Insertion Sort algorithm is ***O(1)***.
-7. The Insertion Sort algorithm is efficient for small data sets and partially sorted data sets.
+```python title="Insertion sort examples"
+def insertion_sort_shift(values):
+    """Insert each key by shifting larger sorted values one place right."""
+    result = values.copy()
+    states = []
+    shifts = 0
+    for i in range(1, len(result)):
+        key = result[i]
+        j = i - 1
+        while j >= 0 and result[j] > key:
+            result[j + 1] = result[j]
+            j -= 1
+            shifts += 1
+        result[j + 1] = key
+        states.append(result.copy())
+    return result, states, shifts
+
+
+def insertion_sort_swap(values):
+    """Insert each key by swapping it left across larger neighbors."""
+    result = values.copy()
+    states = []
+    swaps = 0
+    for i in range(1, len(result)):
+        j = i
+        while j > 0 and result[j - 1] > result[j]:
+            result[j - 1], result[j] = result[j], result[j - 1]
+            j -= 1
+            swaps += 1
+        states.append(result.copy())
+    return result, states, swaps
+
+
+arr = [12, 11, 13, 5, 6]
+boundary = []
+shifted, shift_states, shifts = insertion_sort_shift(arr)
+swapped, swap_states, swaps = insertion_sort_swap(arr)
+boundary_sorted, _, _ = insertion_sort_shift(boundary)
+print("Original input:", arr)
+print("Original expected output:", [5, 6, 11, 12, 13])
+print("Shift method states:", shift_states)
+print("Shift assignments:", shifts)
+print("Swap method states:", swap_states)
+print("Adjacent swaps:", swaps)
+print("Boundary input:", boundary)
+print("Boundary expected output:", [])
+print("Boundary actual output:", boundary_sorted)
+```
+
+Both methods produce `[5, 6, 11, 12, 13]`. For this input, the shifting method moves seven larger values one place right and places four keys in their open positions, for eleven array-slot writes. The alternative performs seven adjacent swaps; each swap writes two array slots, for fourteen array-slot writes. For example, inserting `5` shifts `[11, 12, 13]` right as a group of assignments, while the swap version passes `5` left through `13`, `12`, and `11`. The intermediate arrays show where each key belongs after it has been inserted.
+
+An empty list is valid input: there is no second item to insert, so the sorted result is still `[]`.
 
 ## Visualization
 

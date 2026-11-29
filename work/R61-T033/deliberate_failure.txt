@@ -1,0 +1,9 @@
+command: deliberate wrong-result assertion
+exit code: 1
+stdout:
+stderr:
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    assert [5, 6, 11, 12, 13] == [5, 6, 11, 12, 14], 'deliberate wrong-result check'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: deliberate wrong-result check

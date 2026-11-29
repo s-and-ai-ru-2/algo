@@ -1,0 +1,104 @@
+Original input: [12, 11, 13, 5, 6]
+Original expected output: [5, 6, 11, 12, 13]
+Shift method states: [[11, 12, 13, 5, 6], [11, 12, 13, 5, 6], [5, 11, 12, 13, 6], [5, 6, 11, 12, 13]]
+Shift assignments: 7
+Swap method states: [[11, 12, 13, 5, 6], [11, 12, 13, 5, 6], [5, 11, 12, 13, 6], [5, 6, 11, 12, 13]]
+Adjacent swaps: 7
+Boundary input: []
+Boundary expected output: []
+Boundary actual output: []
+{
+  "original_input": [
+    12,
+    11,
+    13,
+    5,
+    6
+  ],
+  "original_expected": [
+    5,
+    6,
+    11,
+    12,
+    13
+  ],
+  "original_actual": [
+    5,
+    6,
+    11,
+    12,
+    13
+  ],
+  "shift_intermediate_states": [
+    [
+      11,
+      12,
+      13,
+      5,
+      6
+    ],
+    [
+      11,
+      12,
+      13,
+      5,
+      6
+    ],
+    [
+      5,
+      11,
+      12,
+      13,
+      6
+    ],
+    [
+      5,
+      6,
+      11,
+      12,
+      13
+    ]
+  ],
+  "shift_assignments": 7,
+  "alternative_actual": [
+    5,
+    6,
+    11,
+    12,
+    13
+  ],
+  "swap_intermediate_states": [
+    [
+      11,
+      12,
+      13,
+      5,
+      6
+    ],
+    [
+      11,
+      12,
+      13,
+      5,
+      6
+    ],
+    [
+      5,
+      11,
+      12,
+      13,
+      6
+    ],
+    [
+      5,
+      6,
+      11,
+      12,
+      13
+    ]
+  ],
+  "adjacent_swaps": 7,
+  "boundary_input": [],
+  "boundary_expected": [],
+  "boundary_actual": []
+}

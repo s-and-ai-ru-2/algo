@@ -108,12 +108,18 @@ Each linkage method produces different cluster shapes, and the choice of linkage
 ### Dependencies
 Ensure you have the following libraries installed:
 ```bash
-pip install scipy matplotlib
+pip install numpy scipy matplotlib
 ```
 
-#### Python Implementation 
+#### Python Implementation
 
-```
+The example uses single linkage, so each merge joins the closest pair of points or
+clusters. The first merge joins Points 5 and 7 at distance 1, followed by
+Points 1 and 2 at distance √2. At a distance threshold of 2.5, the resulting
+labels are `[1 1 1 2 2 2 2]`: Points 1–3 form one cluster and Points 4–7
+form the other. Cluster numbers are labels, not rankings.
+
+```python
 import numpy as np
 from scipy.cluster.hierarchy import dendrogram, linkage, fcluster
 from scipy.spatial.distance import pdist
@@ -145,7 +151,7 @@ plt.ylabel("Distance")
 plt.show()
 
 # Step 4: Extract clusters by setting a threshold
-threshold = 3  # Adjust threshold based on dataset and desired cluster separation
+threshold = 2.5  # Adjust threshold based on dataset and desired cluster separation
 clusters = fcluster(Z, threshold, criterion='distance')
 
 print("Cluster Assignments:", clusters)
@@ -157,6 +163,23 @@ plt.title("Hierarchical Clustering - Clustered Data Points")
 plt.xlabel("X-axis")
 plt.ylabel("Y-axis")
 plt.show()
+```
+
+#### Boundary Example: Two Identical Points
+
+Two identical points have distance zero. Single linkage therefore merges them
+at height 0, and a positive distance threshold assigns both points to one
+cluster:
+
+```python
+identical_points = np.array([[2, 5], [2, 5]])
+identical_distances = pdist(identical_points)
+identical_linkage = linkage(identical_distances, method='single')
+identical_clusters = fcluster(identical_linkage, 0.1, criterion='distance')
+
+print("Pairwise Distance:", identical_distances)
+print("Merge Distance:", identical_linkage[0, 2])
+print("Cluster Assignments:", identical_clusters)
 ```
 
 

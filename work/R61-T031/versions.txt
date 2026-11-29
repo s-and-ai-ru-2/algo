@@ -1,0 +1,7 @@
+Checker runtime: 3.15.2
+Python 3.15.2
+NumPy 2.5.5
+SciPy 1.18.1
+Matplotlib 3.11.2
+Node: v24.18.0
+npm: 11.16.0

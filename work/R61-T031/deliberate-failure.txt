@@ -1,0 +1,2 @@
+PASS: assertion rejected deliberately incorrect cluster output.
+Incorrect output line: Cluster Assignments: [1 1 1 2 1 2 2]

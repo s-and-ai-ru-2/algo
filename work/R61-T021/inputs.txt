@@ -1,0 +1,1 @@
+No standard input. The article exercises the interface contract with a worked value of 7 and a boundary value of 0.

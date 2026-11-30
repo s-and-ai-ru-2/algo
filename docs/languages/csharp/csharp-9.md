@@ -20,16 +20,42 @@ In C#, an interface is a contract that defines a set of methods and properties t
 
 ## 1. What is an Interface?
 
-An interface defines a set of methods, properties, events, or indexers without implementing them. Classes or structs that implement an interface are required to provide an implementation for each member defined in the interface.
+An interface defines a contract without supplying the implementation for its members. A class that implements the interface must provide every required member. This C# 9 example uses an `init` accessor so callers can set a value when creating an object, while code that receives only `IExample` depends on the contract rather than the concrete class.
 
 ### Syntax:
 
 ```csharp
-interface IExample {
-    void MethodA();
-    int PropertyB { get; set; }
+using System;
+
+interface IExample
+{
+    int Value { get; }
+}
+
+sealed class Example : IExample
+{
+    public int Value { get; init; }
+}
+
+static class Program
+{
+    static void Main()
+    {
+        IExample workedExample = new Example { Value = 7 };
+        IExample boundaryExample = new Example { Value = 0 };
+
+        Console.WriteLine($"worked={workedExample.Value}");
+        Console.WriteLine($"boundary={boundaryExample.Value}");
+    }
 }
 ```
+
+```text
+worked=7
+boundary=0
+```
+
+The worked value is set to `7`; the boundary value is `0`, which is still a valid value because the interface requires an integer getter and does not impose a positive-value precondition. Both objects are read through `IExample`, showing the contract at the call site.
 
 ## 2. Implementing an Interface
 

@@ -1,0 +1,1 @@
+The worked vector starts with 101, 102, 103 and appends 104. The boundary fixture is an empty vector searched for 101; no standard input is read.

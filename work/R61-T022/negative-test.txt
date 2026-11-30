@@ -1,0 +1,1 @@
+PASS: reversing the empty-range result caused check.py to exit non-zero.

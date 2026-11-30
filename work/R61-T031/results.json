@@ -1,0 +1,22 @@
+{
+  "article": "docs/extra/machine-learning/HierarchialClustering.md",
+  "tool_versions": {
+    "python": "3.15.2",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2"
+  },
+  "original_example": {
+    "input_code": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.cluster.hierarchy import dendrogram, fcluster, linkage\nfrom scipy.spatial.distance import pdist\n\n# Sample data (2D points)\ndata = np.array([\n    [1, 2],\n    [2, 3],\n    [3, 4],\n    [5, 6],\n    [8, 8],\n    [7, 7],\n    [8, 9]\n])\n\n# Step 1: Compute condensed pairwise Euclidean distances.\ndistance_matrix = pdist(data, metric=\"euclidean\")\n\n# Step 2: Build the hierarchy with single linkage.\nZ = linkage(distance_matrix, method=\"single\")\n\n# The six merge heights show how far apart the joined clusters were.\nmerge_distances = sorted(round(float(distance), 3) for distance in Z[:, 2])\nprint(\"Sorted merge distances:\", merge_distances)\n\n# A cut at 2.5 is below the final merge at about 2.828.\nthreshold = 2.5\ncluster_ids = fcluster(Z, t=threshold, criterion=\"distance\")\nclusters = {}\nfor point_number, cluster_id in enumerate(cluster_ids, start=1):\n    clusters.setdefault(int(cluster_id), []).append(point_number)\n\nprint(f\"Clusters at threshold {threshold}:\")\nfor points in sorted(clusters.values(), key=lambda group: group[0]):\n    print(f\"Points {points}\")\n\n# Visualize the same hierarchy and threshold-based assignments.\nplt.figure(figsize=(10, 7))\ndendrogram(Z, labels=[f\"Point {i + 1}\" for i in range(len(data))])\nplt.title(\"Hierarchical Clustering Dendrogram\")\nplt.xlabel(\"Data Points\")\nplt.ylabel(\"Distance\")\nplt.show()\n\n# Optional: Scatter plot of the clustered data\nplt.figure(figsize=(8, 5))\nplt.scatter(data[:, 0], data[:, 1], c=cluster_ids, cmap='rainbow', s=100)\nplt.title(\"Hierarchical Clustering - Clustered Data Points\")\nplt.xlabel(\"X-axis\")\nplt.ylabel(\"Y-axis\")\nplt.show()\n",
+    "expected_output": "Sorted merge distances: [1.0, 1.414, 1.414, 1.414, 2.236, 2.828]\nClusters at threshold 2.5:\nPoints [1, 2, 3]\nPoints [4, 5, 6, 7]\n",
+    "actual_output": "Sorted merge distances: [1.0, 1.414, 1.414, 1.414, 2.236, 2.828]\nClusters at threshold 2.5:\nPoints [1, 2, 3]\nPoints [4, 5, 6, 7]\n",
+    "passed": true
+  },
+  "boundary_example": {
+    "input_code": "import numpy as np\nfrom scipy.cluster.hierarchy import fcluster, linkage\nfrom scipy.spatial.distance import pdist\n\ndata = np.array([[0.0], [3.0]])\ndistances = pdist(data, metric=\"euclidean\")\ntree = linkage(distances, method=\"single\")\n\ndef groups_at(threshold):\n    labels = fcluster(tree, t=threshold, criterion=\"distance\")\n    groups = {}\n    for point_number, label in enumerate(labels, start=1):\n        groups.setdefault(int(label), []).append(point_number)\n    return sorted(groups.values(), key=lambda group: group[0])\n\nprint(\"Pairwise distance:\", round(float(distances[0]), 1))\nprint(\"Merge distance:\", round(float(tree[0, 2]), 1))\nprint(\"Clusters at threshold 2.99:\", groups_at(2.99))\nprint(\"Clusters at threshold 3.0:\", groups_at(3.0))\n",
+    "expected_output": "Pairwise distance: 3.0\nMerge distance: 3.0\nClusters at threshold 2.99: [[1], [2]]\nClusters at threshold 3.0: [[1, 2]]\n",
+    "actual_output": "Pairwise distance: 3.0\nMerge distance: 3.0\nClusters at threshold 2.99: [[1], [2]]\nClusters at threshold 3.0: [[1, 2]]\n",
+    "passed": true
+  },
+  "deliberately_incorrect_result_rejected": true
+}

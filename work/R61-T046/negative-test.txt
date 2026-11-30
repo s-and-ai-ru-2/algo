@@ -1,0 +1,1 @@
+PASS: modifying the expected SHA-256 digest caused check.py to exit non-zero.

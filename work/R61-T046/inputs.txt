@@ -1,0 +1,1 @@
+Literal worked input: "Ada:7". Boundary input: "" (empty string). Deterministic execution using Node.js core modules (fs/promises, path, http, crypto, os). No clock, external network, or external test fixture is required.

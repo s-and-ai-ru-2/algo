@@ -1,0 +1,91 @@
+{
+  "article": "docs/extra/basic-dsa/array/arrays-insertionsort.md",
+  "python_version": "3.15.2",
+  "node_version": "v24.18.0",
+  "original_input": [
+    12,
+    11,
+    13,
+    5,
+    6
+  ],
+  "expected_sorted_output": [
+    5,
+    6,
+    11,
+    12,
+    13
+  ],
+  "expected_pass_states": [
+    [
+      11,
+      12,
+      13,
+      5,
+      6
+    ],
+    [
+      11,
+      12,
+      13,
+      5,
+      6
+    ],
+    [
+      5,
+      11,
+      12,
+      13,
+      6
+    ],
+    [
+      5,
+      6,
+      11,
+      12,
+      13
+    ]
+  ],
+  "expected_boundary_cases": {
+    "empty": [],
+    "single": [
+      42
+    ],
+    "alreadySorted": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "reverseSorted": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "duplicates": [
+      -1,
+      2,
+      2,
+      3,
+      3
+    ]
+  },
+  "methods": {
+    "key_and_shift": {
+      "source_code": "function insertionSort(arr, afterPass = null) {\n    for (let i = 1; i < arr.length; i++) {\n        const key = arr[i];\n        let j = i - 1;\n        while (j >= 0 && arr[j] > key) {\n            arr[j + 1] = arr[j];\n            j--;\n        }\n        arr[j + 1] = key;\n        if (afterPass) afterPass(arr.slice());\n    }\n    return arr;\n}\n\nconst originalInput = [12, 11, 13, 5, 6];\nconst passStates = [];\nconst sorted = insertionSort(originalInput.slice(), state => passStates.push(state));\nif (JSON.stringify(sorted) !== JSON.stringify([5, 6, 11, 12, 13])) {\n    throw new Error(\"Original example did not sort as expected\");\n}\n\nconst boundaryInputs = {\n    empty: [],\n    single: [42],\n    alreadySorted: [1, 2, 3, 4],\n    reverseSorted: [4, 3, 2, 1],\n    duplicates: [3, 2, 3, -1, 2]\n};\nconst expectedCases = {\n    empty: [],\n    single: [42],\n    alreadySorted: [1, 2, 3, 4],\n    reverseSorted: [1, 2, 3, 4],\n    duplicates: [-1, 2, 2, 3, 3]\n};\nconst cases = {};\nfor (const [name, input] of Object.entries(boundaryInputs)) {\n    const result = insertionSort(input.slice());\n    if (JSON.stringify(result) !== JSON.stringify(expectedCases[name])) {\n        throw new Error(`Method 1 failed the ${name} case`);\n    }\n    cases[name] = result;\n}\n\nconsole.log(JSON.stringify({\n    original: { input: originalInput, passStates, sorted },\n    cases\n}, null, 2));\n",
+      "expected_output": "{\n  \"original\": {\n    \"input\": [12, 11, 13, 5, 6],\n    \"passStates\": [\n      [11, 12, 13, 5, 6],\n      [11, 12, 13, 5, 6],\n      [5, 11, 12, 13, 6],\n      [5, 6, 11, 12, 13]\n    ],\n    \"sorted\": [5, 6, 11, 12, 13]\n  },\n  \"cases\": {\n    \"empty\": [],\n    \"single\": [42],\n    \"alreadySorted\": [1, 2, 3, 4],\n    \"reverseSorted\": [1, 2, 3, 4],\n    \"duplicates\": [-1, 2, 2, 3, 3]\n  }\n}\n",
+      "actual_output": "{\n  \"original\": {\n    \"input\": [\n      12,\n      11,\n      13,\n      5,\n      6\n    ],\n    \"passStates\": [\n      [\n        11,\n        12,\n        13,\n        5,\n        6\n      ],\n      [\n        11,\n        12,\n        13,\n        5,\n        6\n      ],\n      [\n        5,\n        11,\n        12,\n        13,\n        6\n      ],\n      [\n        5,\n        6,\n        11,\n        12,\n        13\n      ]\n    ],\n    \"sorted\": [\n      5,\n      6,\n      11,\n      12,\n      13\n    ]\n  },\n  \"cases\": {\n    \"empty\": [],\n    \"single\": [\n      42\n    ],\n    \"alreadySorted\": [\n      1,\n      2,\n      3,\n      4\n    ],\n    \"reverseSorted\": [\n      1,\n      2,\n      3,\n      4\n    ],\n    \"duplicates\": [\n      -1,\n      2,\n      2,\n      3,\n      3\n    ]\n  }\n}\n",
+      "passed": true
+    },
+    "adjacent_swaps": {
+      "source_code": "function insertionSortBySwaps(arr, afterPass = null) {\n    for (let i = 1; i < arr.length; i++) {\n        let j = i;\n        while (j > 0 && arr[j - 1] > arr[j]) {\n            [arr[j - 1], arr[j]] = [arr[j], arr[j - 1]];\n            j--;\n        }\n        if (afterPass) afterPass(arr.slice());\n    }\n    return arr;\n}\n\nconst originalInput = [12, 11, 13, 5, 6];\nconst passStates = [];\nconst sorted = insertionSortBySwaps(originalInput.slice(), state => passStates.push(state));\nif (JSON.stringify(sorted) !== JSON.stringify([5, 6, 11, 12, 13])) {\n    throw new Error(\"Original example did not sort as expected\");\n}\n\nconst boundaryInputs = {\n    empty: [],\n    single: [42],\n    alreadySorted: [1, 2, 3, 4],\n    reverseSorted: [4, 3, 2, 1],\n    duplicates: [3, 2, 3, -1, 2]\n};\nconst expectedCases = {\n    empty: [],\n    single: [42],\n    alreadySorted: [1, 2, 3, 4],\n    reverseSorted: [1, 2, 3, 4],\n    duplicates: [-1, 2, 2, 3, 3]\n};\nconst cases = {};\nfor (const [name, input] of Object.entries(boundaryInputs)) {\n    const result = insertionSortBySwaps(input.slice());\n    if (JSON.stringify(result) !== JSON.stringify(expectedCases[name])) {\n        throw new Error(`Method 2 failed the ${name} case`);\n    }\n    cases[name] = result;\n}\n\nconsole.log(JSON.stringify({\n    original: { input: originalInput, passStates, sorted },\n    cases\n}, null, 2));\n",
+      "expected_output": "{\n  \"original\": {\n    \"input\": [12, 11, 13, 5, 6],\n    \"passStates\": [\n      [11, 12, 13, 5, 6],\n      [11, 12, 13, 5, 6],\n      [5, 11, 12, 13, 6],\n      [5, 6, 11, 12, 13]\n    ],\n    \"sorted\": [5, 6, 11, 12, 13]\n  },\n  \"cases\": {\n    \"empty\": [],\n    \"single\": [42],\n    \"alreadySorted\": [1, 2, 3, 4],\n    \"reverseSorted\": [1, 2, 3, 4],\n    \"duplicates\": [-1, 2, 2, 3, 3]\n  }\n}\n",
+      "actual_output": "{\n  \"original\": {\n    \"input\": [\n      12,\n      11,\n      13,\n      5,\n      6\n    ],\n    \"passStates\": [\n      [\n        11,\n        12,\n        13,\n        5,\n        6\n      ],\n      [\n        11,\n        12,\n        13,\n        5,\n        6\n      ],\n      [\n        5,\n        11,\n        12,\n        13,\n        6\n      ],\n      [\n        5,\n        6,\n        11,\n        12,\n        13\n      ]\n    ],\n    \"sorted\": [\n      5,\n      6,\n      11,\n      12,\n      13\n    ]\n  },\n  \"cases\": {\n    \"empty\": [],\n    \"single\": [\n      42\n    ],\n    \"alreadySorted\": [\n      1,\n      2,\n      3,\n      4\n    ],\n    \"reverseSorted\": [\n      1,\n      2,\n      3,\n      4\n    ],\n    \"duplicates\": [\n      -1,\n      2,\n      2,\n      3,\n      3\n    ]\n  }\n}\n",
+      "passed": true
+    }
+  },
+  "methods_match_on_all_cases": true,
+  "deliberately_incorrect_expected_output_rejected": true,
+  "checker_passed": true
+}

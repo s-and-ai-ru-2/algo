@@ -1,0 +1,35 @@
+{
+  "document": "docs/extra/string-algorithms/manachers-algorithm.md",
+  "tool_versions": {
+    "python3": "3.9.6",
+    "node": "v26.13.1",
+    "npm": "11.20.0"
+  },
+  "inputs": {
+    "worked_example": "babad",
+    "boundary_empty": "",
+    "boundary_single": "a",
+    "even_palindrome": "cbbd",
+    "unsupported_case": "a#b#a"
+  },
+  "expected": {
+    "output_lines": [
+      "Input: 'babad' -> Longest Palindrome: 'bab'",
+      "Boundary Empty: '' -> Longest Palindrome: ''",
+      "Boundary Single: 'a' -> Longest Palindrome: 'a'",
+      "Even Palindrome: 'cbbd' -> Longest Palindrome: 'bb'",
+      "Unsupported Case: 'a#b#a' -> Error: Input string contains reserved delimiter or sentinel characters."
+    ]
+  },
+  "actual": {
+    "output_lines": [
+      "Input: 'babad' -> Longest Palindrome: 'bab'",
+      "Boundary Empty: '' -> Longest Palindrome: ''",
+      "Boundary Single: 'a' -> Longest Palindrome: 'a'",
+      "Even Palindrome: 'cbbd' -> Longest Palindrome: 'bb'",
+      "Unsupported Case: 'a#b#a' -> Error: Input string contains reserved delimiter or sentinel characters."
+    ]
+  },
+  "doc_expected_block_matches": true,
+  "passed": true
+}

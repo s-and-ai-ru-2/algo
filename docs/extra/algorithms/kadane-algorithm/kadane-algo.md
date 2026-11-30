@@ -58,7 +58,10 @@ The algorithm follows these steps:
 ### C++ Implementation:
 
 ```cpp
-#include <bits/stdc++.h>
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
 using namespace std;
 
 class Solution {
@@ -89,11 +92,26 @@ int main() {
     int max_sum = sol.maxSubArray(nums);
 
     // Print the result
-    cout << "The maximum sum of the contiguous subarray is: " << max_sum << endl;
+    cout << "worked input: [-2, 1, -3, 4, -1, 2, 1, -5, 4]\n";
+    cout << "worked maximum sum: " << max_sum << "\n";
+
+    vector<int> singleElement = {-7};
+    cout << "single-element boundary input: [-7]\n";
+    cout << "single-element boundary maximum sum: "
+         << sol.maxSubArray(singleElement) << "\n";
 
     return 0;
 }
 ```
+
+```text
+worked input: [-2, 1, -3, 4, -1, 2, 1, -5, 4]
+worked maximum sum: 6
+single-element boundary input: [-7]
+single-element boundary maximum sum: -7
+```
+
+This fixture is deterministic: both vectors are literal inputs, and the example reads no clock, random seed, locale, or external file. The loop keeps `max_current` as the best sum ending at the current element and `max_global` as the best sum seen so far. For the worked input, after processing `1` at index 6, those values are `6` and `6`; the later `-5` reduces `max_current` to `1`, while `max_global` remains `6`. The one-element boundary returns `-7`, so a non-empty all-negative input is not incorrectly replaced by an empty sum of zero. The function's precondition is that `nums` is non-empty because it initializes from `nums[0]`.
 
 ## Related Topics
 

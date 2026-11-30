@@ -1,0 +1,27 @@
+{
+  "article": "docs/extra/algorithms/Scheduling Algorithms/PriorityScheduling.md",
+  "python_version": "3.15.2",
+  "reusable_implementation_from_markdown": "from typing import List, Tuple\n\ndef calculate_wait_times(processes: List[Tuple[int, int, int]]) -> List[int]:\n    \"\"\"Return waiting times in the scheduled order.\"\"\"\n    # Smaller numbers mean higher priority; ties use ascending process ID.\n    processes.sort(key=lambda x: (x[2], x[0]))\n    n = len(processes)\n    wait_times = [0] * n\n\n    for i in range(1, n):\n        wait_times[i] = processes[i - 1][1] + wait_times[i - 1]\n\n    return wait_times\n\ndef calculate_turnaround_times(processes: List[Tuple[int, int, int]], wait_times: List[int]) -> List[int]:\n    \"\"\"Return turnaround times in the same order as processes.\"\"\"\n    return [processes[i][1] + wait_times[i] for i in range(len(processes))]\n\ndef calculate_avg_turnaround_time(turnaround_times: List[int]) -> float:\n    \"\"\"Return the mean turnaround time (requires at least one process).\"\"\"\n    return sum(turnaround_times) / len(turnaround_times)\n\ndef calculate_avg_wait_time(wait_times: List[int]) -> float:\n    \"\"\"Return the mean waiting time (requires at least one process).\"\"\"\n    return sum(wait_times) / len(wait_times)\n",
+  "examples": {
+    "original": {
+      "input_code": "processes = [(1, 10, 2), (2, 1, 1), (3, 2, 3), (4, 1, 4)]\nwait_times = calculate_wait_times(processes)\nturnaround_times = calculate_turnaround_times(processes, wait_times)\navg_wait_time = calculate_avg_wait_time(wait_times)\navg_turnaround_time = calculate_avg_turnaround_time(turnaround_times)\n\nprint(\"Execution order:\", \" -> \".join(str(process[0]) for process in processes))\nprint(\"Process ID | Burst Time | Priority | Waiting Time | Turnaround Time\")\nfor i, (process_id, burst_time, priority) in enumerate(processes):\n    print(f\"{process_id} | {burst_time} | {priority} | {wait_times[i]} | {turnaround_times[i]}\")\nprint(f\"Average waiting time = {avg_wait_time}\")\nprint(f\"Average turnaround time = {avg_turnaround_time}\")\n",
+      "expected_output": "Execution order: 2 -> 1 -> 3 -> 4\nProcess ID | Burst Time | Priority | Waiting Time | Turnaround Time\n2 | 1 | 1 | 0 | 1\n1 | 10 | 2 | 1 | 11\n3 | 2 | 3 | 11 | 13\n4 | 1 | 4 | 13 | 14\nAverage waiting time = 6.25\nAverage turnaround time = 9.75\n",
+      "actual_output": "Execution order: 2 -> 1 -> 3 -> 4\nProcess ID | Burst Time | Priority | Waiting Time | Turnaround Time\n2 | 1 | 1 | 0 | 1\n1 | 10 | 2 | 1 | 11\n3 | 2 | 3 | 11 | 13\n4 | 1 | 4 | 13 | 14\nAverage waiting time = 6.25\nAverage turnaround time = 9.75\n",
+      "passed": true
+    },
+    "boundary": {
+      "input_code": "processes = [(7, 4, 1)]\nwait_times = calculate_wait_times(processes)\nturnaround_times = calculate_turnaround_times(processes, wait_times)\n\nprint(\"Execution order:\", \" -> \".join(str(process[0]) for process in processes))\nprint(\"Waiting times:\", wait_times)\nprint(\"Turnaround times:\", turnaround_times)\nprint(f\"Average waiting time = {calculate_avg_wait_time(wait_times)}\")\nprint(f\"Average turnaround time = {calculate_avg_turnaround_time(turnaround_times)}\")\n",
+      "expected_output": "Execution order: 7\nWaiting times: [0]\nTurnaround times: [4]\nAverage waiting time = 0.0\nAverage turnaround time = 4.0\n",
+      "actual_output": "Execution order: 7\nWaiting times: [0]\nTurnaround times: [4]\nAverage waiting time = 0.0\nAverage turnaround time = 4.0\n",
+      "passed": true
+    },
+    "equal_priority_tie": {
+      "input_code": "processes = [(9, 2, 1), (3, 1, 1)]\nwait_times = calculate_wait_times(processes)\nturnaround_times = calculate_turnaround_times(processes, wait_times)\n\nprint(\"Execution order:\", \" -> \".join(str(process[0]) for process in processes))\nprint(\"Waiting times:\", wait_times)\nprint(\"Turnaround times:\", turnaround_times)\nprint(f\"Average waiting time = {calculate_avg_wait_time(wait_times)}\")\nprint(f\"Average turnaround time = {calculate_avg_turnaround_time(turnaround_times)}\")\n",
+      "expected_output": "Execution order: 3 -> 9\nWaiting times: [0, 1]\nTurnaround times: [1, 3]\nAverage waiting time = 0.5\nAverage turnaround time = 2.0\n",
+      "actual_output": "Execution order: 3 -> 9\nWaiting times: [0, 1]\nTurnaround times: [1, 3]\nAverage waiting time = 0.5\nAverage turnaround time = 2.0\n",
+      "passed": true
+    }
+  },
+  "deliberately_incorrect_expected_result_rejected": true,
+  "checker_passed": true
+}

@@ -13,7 +13,7 @@ tags: [Scheduling, Priority]
 
 ## Introduction
 
-The **Priority Scheduling** algorithm is a process scheduling technique where processes are assigned priorities. The CPU is allocated to the process with the highest priority. If two processes have the same priority, they are scheduled in the order they arrive (FCFS).
+The **Priority Scheduling** algorithm selects a process according to its priority. In the implementation below, a smaller numeric value means higher priority. Equal priorities are ordered by ascending process ID; the input does not contain arrival times, so this implementation does not use FCFS arrival order.
 
 ### Example
 
@@ -23,7 +23,7 @@ Consider four processes with the following burst times and priorities:
 - Process 3: `2 units` (Priority 3)
 - Process 4: `1 unit` (Priority 4)
 
-Using the Priority Scheduling algorithm, the processes will be executed in the order of their priority: Process 2, Process 1, Process 3, and then Process 4.
+Using the implementation below, the execution order is Process 2, Process 1, Process 3, then Process 4. Priority 1 is highest in this example because smaller numbers come first.
 
 ## Video Explanation 
 
@@ -42,96 +42,144 @@ Given a list of processes along with their burst times and priorities, calculate
 ### Key Concepts
 
 - **Waiting Time**: The amount of time a process spends waiting before it starts executing.
-- **Turnaround Time**: The total time taken for a process from arrival to completion, which includes both the waiting time and the duration time.
+- **Turnaround Time**: The time from a process's start in the schedule until it completes. With the zero-arrival-time assumption used here, it is waiting time plus burst time.
 
 ## Priority Scheduling Approach
 
-In the Priority Scheduling algorithm:
-- The process with the highest priority is selected for execution next.
-- If multiple processes have the same priority, the one that arrives first is executed first.
+In this implementation:
+- A smaller numeric priority value is selected before a larger one.
+- If priorities tie, the smaller process ID is selected first.
+- The tuple contains only `(process_id, burst_time, priority)`, so all listed processes are treated as ready at time 0. Arrival times and CPU idle periods are not modeled.
 
 ## Code Implementation in Python
 
-Below is the Python implementation for the Priority Scheduling algorithm:
+Each process is represented as `(process_id, burst_time, priority)`. The functions sort the input list in place by priority and then process ID.
+
+### Reusable implementation
 
 ```python
 from typing import List, Tuple
 
 def calculate_wait_times(processes: List[Tuple[int, int, int]]) -> List[int]:
-    """
-    Calculate the waiting times for a list of processes given their burst times and priorities.
-    """
-    # Sort processes by priority (lower number indicates higher priority)
-    processes.sort(key=lambda x: (x[2], x[0]))  # Sort by priority, then by arrival time
+    """Return waiting times in the scheduled order."""
+    # Smaller numbers mean higher priority; ties use ascending process ID.
+    processes.sort(key=lambda x: (x[2], x[0]))
     n = len(processes)
     wait_times = [0] * n
-    
+
     for i in range(1, n):
         wait_times[i] = processes[i - 1][1] + wait_times[i - 1]
-    
+
     return wait_times
 
 def calculate_turnaround_times(processes: List[Tuple[int, int, int]], wait_times: List[int]) -> List[int]:
-    """
-    Calculate the turnaround times for a list of processes.
-    Turnaround time is the sum of waiting time and burst time for each process.
-    """
+    """Return turnaround times in the same order as processes."""
     return [processes[i][1] + wait_times[i] for i in range(len(processes))]
 
 def calculate_avg_turnaround_time(turnaround_times: List[int]) -> float:
-    """
-    Calculate the average turnaround time for a list of processes.
-    """
+    """Return the mean turnaround time (requires at least one process)."""
     return sum(turnaround_times) / len(turnaround_times)
 
 def calculate_avg_wait_time(wait_times: List[int]) -> float:
-    """
-    Calculate the average waiting time for a list of processes.
-    """
+    """Return the mean waiting time (requires at least one process)."""
     return sum(wait_times) / len(wait_times)
+```
 
-if __name__ == "__main__":
-    processes = [(1, 10, 2), (2, 1, 1), (3, 2, 3), (4, 1, 4)]  # List of (process_id, burst_time, priority)
+### Original worked example
 
-    # Calculate waiting times and turnaround times
-    wait_times = calculate_wait_times(processes)
-    turnaround_times = calculate_turnaround_times(processes, wait_times)
+Run this example with the reusable implementation above. Its input is the original four-process example.
 
-    # Calculate average waiting time and average turnaround time
-    avg_wait_time = calculate_avg_wait_time(wait_times)
-    avg_turnaround_time = calculate_avg_turnaround_time(turnaround_times)
+```python
+processes = [(1, 10, 2), (2, 1, 1), (3, 2, 3), (4, 1, 4)]
+wait_times = calculate_wait_times(processes)
+turnaround_times = calculate_turnaround_times(processes, wait_times)
+avg_wait_time = calculate_avg_wait_time(wait_times)
+avg_turnaround_time = calculate_avg_turnaround_time(turnaround_times)
 
-    # Display process details and calculated times
-    print("Process ID\tBurst Time\tPriority\tWaiting Time\tTurnaround Time")
-    for i, (process_id, burst_time, priority) in enumerate(processes):
-        print(f"{process_id}\t\t{burst_time}\t\t{priority}\t\t{wait_times[i]}\t\t{turnaround_times[i]}")
-    
-    # Display averages
-    print(f"Average waiting time = {avg_wait_time}")
-    print(f"Average turnaround time = {avg_turnaround_time}")
-
+print("Execution order:", " -> ".join(str(process[0]) for process in processes))
+print("Process ID | Burst Time | Priority | Waiting Time | Turnaround Time")
+for i, (process_id, burst_time, priority) in enumerate(processes):
+    print(f"{process_id} | {burst_time} | {priority} | {wait_times[i]} | {turnaround_times[i]}")
+print(f"Average waiting time = {avg_wait_time}")
+print(f"Average turnaround time = {avg_turnaround_time}")
 ```
 
 ## Explanation of the Code
-    - Waiting Time Calculation:
-        - Processes are first sorted by their priority and then by arrival time.
-        - The waiting time for the first process is 0, and for subsequent processes, it is the sum of the durations of all previous processes.
-    - Turnaround Time Calculation:
-        - Turnaround time is calculated as the sum of the waiting time and the burst time of each process.
-    - Average Times:
-        - The average waiting time and average turnaround time are calculated by taking the sum of the respective times and dividing by the total number of processes.
+
+- **Selection and ties:** `calculate_wait_times` sorts by `(priority, process_id)`. The first process in the sorted list runs first; equal priorities are resolved by process ID, not arrival order.
+- **Waiting time:** The first process waits 0. Each later process waits for the sum of the earlier processes' burst times.
+- **Turnaround time:** The function returns `burst_time + waiting_time` for each process.
+- **Averages:** Each average is the sum of its times divided by the number of processes. The average functions require a nonempty list; on empty input they raise `ZeroDivisionError`.
 
 ## Example Output
-For the input where processes are [(1, 10, 2), (2, 1, 1), (3, 2, 3), (4, 1, 4)], the output is as follows:
-```plaintext
-Process ID    Burst Time    Priority    Waiting Time    Turnaround Time
-2             1             1           0               1
-1             10            2           1               11
-3             2             3           11              13
-4             1             4           13              14
 
+```text
+Execution order: 2 -> 1 -> 3 -> 4
+Process ID | Burst Time | Priority | Waiting Time | Turnaround Time
+2 | 1 | 1 | 0 | 1
+1 | 10 | 2 | 1 | 11
+3 | 2 | 3 | 11 | 13
+4 | 1 | 4 | 13 | 14
 Average waiting time = 6.25
 Average turnaround time = 9.75
+```
+
+For example, Process 2 has the smallest priority number, so it runs first and waits 0. Process 1 then waits for its 1-unit burst; Process 3 waits for `1 + 10 = 11` units; Process 4 waits for `1 + 10 + 2 = 13` units.
+
+## Boundary Behavior
+
+One process is the smallest nonempty input. It has no predecessor, so its waiting time is 0 and its turnaround time is its burst time. This implementation has no arrival-time field: all listed processes are treated as ready at time 0, so it cannot represent a future arrival or a period when no process is available. An empty process list reaches division by zero in the average functions, so an average requires at least one process.
+
+### Boundary case: one process
+
+Run this case with the reusable implementation above.
+
+```python
+processes = [(7, 4, 1)]
+wait_times = calculate_wait_times(processes)
+turnaround_times = calculate_turnaround_times(processes, wait_times)
+
+print("Execution order:", " -> ".join(str(process[0]) for process in processes))
+print("Waiting times:", wait_times)
+print("Turnaround times:", turnaround_times)
+print(f"Average waiting time = {calculate_avg_wait_time(wait_times)}")
+print(f"Average turnaround time = {calculate_avg_turnaround_time(turnaround_times)}")
+```
+
+Expected output:
+
+```text
+Execution order: 7
+Waiting times: [0]
+Turnaround times: [4]
+Average waiting time = 0.0
+Average turnaround time = 4.0
+```
+
+### Equal-priority tie case
+
+The second sort key is the process ID. This example verifies that the smaller ID runs first when priorities are equal.
+
+```python
+processes = [(9, 2, 1), (3, 1, 1)]
+wait_times = calculate_wait_times(processes)
+turnaround_times = calculate_turnaround_times(processes, wait_times)
+
+print("Execution order:", " -> ".join(str(process[0]) for process in processes))
+print("Waiting times:", wait_times)
+print("Turnaround times:", turnaround_times)
+print(f"Average waiting time = {calculate_avg_wait_time(wait_times)}")
+print(f"Average turnaround time = {calculate_avg_turnaround_time(turnaround_times)}")
+```
+
+Expected output:
+
+```text
+Execution order: 3 -> 9
+Waiting times: [0, 1]
+Turnaround times: [1, 3]
+Average waiting time = 0.5
+Average turnaround time = 2.0
 ```
 
 ## Time and Space Complexity
@@ -139,4 +187,4 @@ Average turnaround time = 9.75
 - **Space Complexity**: The space complexity is O(n) due to the storage of waiting times and turnaround times.
 
 ## Conclusion
-The Priority Scheduling algorithm is effective for ensuring that high-priority processes are executed first. However, it can lead to the "starvation" of lower-priority processes if higher-priority processes continue to arrive.
+This implementation orders the given batch by numeric priority and then process ID. It does not model arrivals over time or starvation; a scheduler that accepts new arrivals would need additional arrival-time and scheduling logic.

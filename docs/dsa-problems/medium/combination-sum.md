@@ -73,6 +73,42 @@ Since we need to find *all* possible combinations that meet a specific condition
 
 ---
 
+### Worked Example Trace
+
+**Input:** `candidates = [2, 3, 6, 7]`, `target = 7`
+
+The backtracking tree explores two choices at every node — *include* the current candidate (staying at the same index so it can be reused) or *skip* it (advancing the index). Key intermediate states are shown below:
+
+| Call | index | remaining\_target | current\_combo | Action |
+|------|-------|-------------------|----------------|--------|
+| `backtrack(0, [], 7)` | 0 (val=2) | 7 | `[]` | Include 2 → recurse |
+| `backtrack(0, [2], 5)` | 0 (val=2) | 5 | `[2]` | Include 2 → recurse |
+| `backtrack(0, [2,2], 3)` | 0 (val=2) | 3 | `[2,2]` | Include 2 → recurse |
+| `backtrack(0, [2,2,2], 1)` | 0 (val=2) | 1 | `[2,2,2]` | Include 2 → remaining=−1, **prune** |
+| *(back to [2,2,2])* | 0 | 1 | `[2,2,2]` | Skip → `backtrack(1, [2,2,2], 1)` |
+| `backtrack(1, [2,2,2], 1)` | 1 (val=3) | 1 | `[2,2,2]` | Include 3 → remaining=−2, **prune**; skip → all pruned |
+| *(back to [2,2])* | 0 | 3 | `[2,2]` | Skip → `backtrack(1, [2,2], 3)` |
+| `backtrack(1, [2,2], 3)` | 1 (val=3) | 3 | `[2,2]` | Include 3 → remaining=0, **✓ record `[2,2,3]`** |
+| … | … | … | … | Further exploration finds `[7]` |
+
+**Output:** `[[2, 2, 3], [7]]` ✓
+
+> **Key insight – why `index` is not incremented on "include":** passing the same `index` back into the recursive call lets a candidate be chosen multiple times. A one-operation mutant that passes `index + 1` instead prevents reuse, so `[2, 2, 3]` is never found and the output becomes only `[[7]]`. The worked example immediately exposes this bug.
+
+---
+
+### Boundary Example
+
+**Input:** `candidates = [2]`, `target = 1`
+
+The only candidate is `2`, which already exceeds the target. On the very first call `backtrack(0, [], 1)`:
+- Include 2 → `remaining_target = 1 − 2 = −1 < 0` → **prune**.
+- Skip → `index = 1 ≥ len(candidates) = 1` → **prune**.
+
+**Output:** `[]` — an empty result, consistent with the documented contract.
+
+---
+
 ## Solutions
 
 <Tabs groupId="programming-language">

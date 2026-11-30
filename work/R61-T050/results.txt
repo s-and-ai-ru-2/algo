@@ -1,0 +1,49 @@
+Python: Python 3.14.7
+Article: /Users/niharikasingh/Desktop/algo/docs/dsa-problems/medium/combination-sum.md
+
+--- Extracted Python solution ---
+class Solution:
+    def combinationSum(self, candidates: list[int], target: int) -> list[list[int]]:
+        res = []
+        
+        def backtrack(index, current_combo, remaining_target):
+            # Base Cases
+            if remaining_target == 0:
+                res.append(current_combo.copy())
+                return
+            if remaining_target < 0 or index >= len(candidates):
+                return
+            
+            # Choice 1: Include the current candidate
+            current_combo.append(candidates[index])
+            backtrack(index, current_combo, remaining_target - candidates[index])
+            
+            # Backtrack
+            current_combo.pop()
+            
+            # Choice 2: Skip the current candidate and move to the next
+            backtrack(index + 1, current_combo, remaining_target)
+            
+        backtrack(0, [], target)
+        return res
+
+--- end ---
+
+=== Test 1: Article worked example ===
+  Input    : candidates=[2,3,6,7], target=7
+  Expected : [[2, 2, 3], [7]]
+  Actual   : [[2, 2, 3], [7]]
+  PASS
+
+=== Test 2: Boundary – target smaller than every candidate ===
+  Input    : candidates=[2], target=1
+  Expected : []
+  Actual   : []
+  PASS
+
+=== Test 3: Mutant distinguisher ===
+  Correct output : [[2, 2, 3], [7]]
+  Mutant output  : [[7]]
+  PASS – mutant output differs; Test 1 is a valid distinguishing test.
+
+All checks passed. ✓

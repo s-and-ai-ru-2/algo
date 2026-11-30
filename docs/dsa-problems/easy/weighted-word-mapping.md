@@ -51,6 +51,41 @@ The problem asks us to simulate a specific mapping process for each word. The pr
 
 ---
 
+## Worked Example
+
+**Input:**
+```
+words   = ["abcd", "def", "xyz"]
+weights = [5,3,12,14,1,2,3,2,10,6,6,9,7,8,7,10,8,9,6,9,9,8,3,7,7,2]
+```
+
+Step-by-step trace (mapping uses $\text{rem} \to \text{chr}(\text{'z'} - \text{rem})$):
+
+| Word | Characters & weights | Sum | Sum % 26 | Mapped char |
+|------|----------------------|-----|----------|-------------|
+| `"abcd"` | a→5, b→3, c→12, d→14 | 34 | 8 | `'r'` (z−8) |
+| `"def"` | d→14, e→1, f→2 | 17 | 17 | `'i'` (z−17) |
+| `"xyz"` | x→7, y→7, z→2 | 16 | 16 | `'j'` (z−16) |
+
+**Output:** `"rij"` ✓
+
+## Boundary Example
+
+**Single-character word at the top of the reverse-alphabet mapping:**
+
+```
+words   = ["z"]
+weights = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,25]
+```
+
+- Weight of `"z"` = `weights[25]` = 25; 25 % 26 = 25 → `chr('z' − 25)` = **`'a'`**.
+
+This confirms the **boundary of the reverse mapping**: remainder 25 produces `'a'` (the last letter), while remainder 0 would produce `'z'` (the first letter). The modulo ensures the index always stays within [0, 25] regardless of cumulative weight.
+
+**Output:** `"a"` ✓
+
+---
+
 ## Solutions
 
 <Tabs groupId="programming-language">

@@ -1,0 +1,74 @@
+{
+  "document": "docs/extra/Queue/priority-queue.md",
+  "tool_versions": {
+    "python3": "3.9.6",
+    "node": "v26.13.1",
+    "npm": "11.20.0"
+  },
+  "inputs": {
+    "worked_example_operations": [
+      [
+        "insert",
+        "Task 1",
+        2
+      ],
+      [
+        "insert",
+        "Task 2",
+        1
+      ],
+      [
+        "remove"
+      ],
+      [
+        "peek"
+      ],
+      [
+        "is_empty"
+      ],
+      [
+        "size"
+      ]
+    ],
+    "boundary_example_operations": [
+      [
+        "is_empty"
+      ],
+      [
+        "size"
+      ],
+      [
+        "peek"
+      ],
+      [
+        "remove"
+      ]
+    ]
+  },
+  "expected": {
+    "output_lines": [
+      "('Task 2', 1)",
+      "('Task 1', 2)",
+      "False",
+      "1",
+      "True",
+      "0",
+      "Priority Queue is empty",
+      "Priority Queue Underflow"
+    ]
+  },
+  "actual": {
+    "output_lines": [
+      "('Task 2', 1)",
+      "('Task 1', 2)",
+      "False",
+      "1",
+      "True",
+      "0",
+      "Priority Queue is empty",
+      "Priority Queue Underflow"
+    ]
+  },
+  "doc_expected_block_matches": true,
+  "passed": true
+}

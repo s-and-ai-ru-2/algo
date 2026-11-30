@@ -82,38 +82,114 @@ A priority queue is an abstract data type that operates similarly to a regular q
 
 ```python
 class PriorityQueue:
-     def __init__(self):
-          self.elements = []
+    def __init__(self):
+        self.elements = []
 
-     def insert(self, element, priority):
-          self.elements.append((element, priority))
-          self.elements.sort(key=lambda x: x[1])  # Sort by priority
+    def insert(self, element, priority):
+        self.elements.append((element, priority))
+        self.elements.sort(key=lambda x: x[1])  # Sort by priority
 
-     def remove(self):
-          if self.is_empty():
-                return "Priority Queue Underflow"
-          return self.elements.pop(0)  # Highest priority element
+    def remove(self):
+        if self.is_empty():
+            return "Priority Queue Underflow"
+        return self.elements.pop(0)  # Highest priority element
 
-     def peek(self):
-          if self.is_empty():
-                return "Priority Queue is empty"
-          return self.elements[0]  # Highest priority element
+    def peek(self):
+        if self.is_empty():
+            return "Priority Queue is empty"
+        return self.elements[0]  # Highest priority element
 
-     def is_empty(self):
-          return len(self.elements) == 0
+    def is_empty(self):
+        return len(self.elements) == 0
 
-     def size(self):
-          return len(self.elements)
+    def size(self):
+        return len(self.elements)
 
-# Example usage
+
+# Example usage (Worked Example)
 pq = PriorityQueue()
 pq.insert("Task 1", 2)
 pq.insert("Task 2", 1)
-print(pq.remove())  # Output: ("Task 2", 1)
-print(pq.peek())    # Output: ("Task 1", 2)
+print(pq.remove())  # Output: ('Task 2', 1)
+print(pq.peek())  # Output: ('Task 1', 2)
 print(pq.is_empty())  # Output: False
-print(pq.size())    # Output: 1
+print(pq.size())  # Output: 1
+
+# Boundary Example: Empty queue operations
+empty_pq = PriorityQueue()
+print(empty_pq.is_empty())  # Output: True
+print(empty_pq.size())  # Output: 0
+print(empty_pq.peek())  # Output: Priority Queue is empty
+print(empty_pq.remove())  # Output: Priority Queue Underflow
 ```
+
+##### Output:
+
+```text
+('Task 2', 1)
+('Task 1', 2)
+False
+1
+True
+0
+Priority Queue is empty
+Priority Queue Underflow
+```
+
+### Step-by-Step Derivation of Worked Example
+
+Each operation in the worked example transitions the internal array (`self.elements`) through specific Python list mutations:
+
+1. **Initialization (`__init__`)**:
+   - `self.elements = []` allocates an empty Python `list` object (`[]`) with `len == 0`.
+   - **State**: `[]`
+
+2. **Insert `"Task 1"` with priority `2` (`pq.insert("Task 1", 2)`)**:
+   - **`append(("Task 1", 2))`**: Appends the 2-tuple `("Task 1", 2)` to the list tail in $O(1)$ amortized time.
+     - *State after append*: `[("Task 1", 2)]`
+   - **`sort(key=lambda x: x[1])`**: Python's Timsort evaluates the key on each element (`x[1] = 2`). Because the list contains a single element, no swaps occur.
+     - *State after sort*: `[("Task 1", 2)]`
+
+3. **Insert `"Task 2"` with priority `1` (`pq.insert("Task 2", 1)`)**:
+   - **`append(("Task 2", 1))`**: Appends to the end of the array.
+     - *State after append*: `[("Task 1", 2), ("Task 2", 1)]`
+   - **`sort(key=lambda x: x[1])`**: Timsort compares priorities `2` (at index 0) and `1` (at index 1). Because `1 < 2`, index 1 moves before index 0, sorting the list in ascending order of priority.
+     - *State after sort*: `[("Task 2", 1), ("Task 1", 2)]`
+
+4. **Remove highest priority (`pq.remove()`)**:
+   - **`is_empty()` check**: Evaluates `len(self.elements) == 0` (`2 == 0` -> `False`). Underflow check passes.
+   - **`pop(0)`**: Pops the first element at index 0 (`("Task 2", 1)`). Python shifts all subsequent elements (`("Task 1", 2)`) left by one index in $O(n)$ time.
+     - *Return value*: `("Task 2", 1)`
+     - *State after remove*: `[("Task 1", 2)]`
+
+5. **Peek highest priority (`pq.peek()`)**:
+   - **`is_empty()` check**: `len(self.elements) == 0` (`1 == 0` -> `False`).
+   - **`self.elements[0]`**: Reads the element at index 0 in $O(1)$ time without modifying the array.
+     - *Return value*: `("Task 1", 2)`
+     - *State after peek*: `[("Task 1", 2)]` (unchanged)
+
+6. **Check if empty (`pq.is_empty()`)**:
+   - Evaluates boolean expression `len(self.elements) == 0` (`1 == 0` -> `False`).
+     - *Return value*: `False`
+
+7. **Check size (`pq.size()`)**:
+   - Returns `len(self.elements)` in $O(1)$ time by reading the internal list size attribute.
+     - *Return value*: `1`
+
+### Boundary Example Derivation
+
+Consistent with the contract, an empty priority queue handles boundary queries gracefully:
+
+1. **Initialization (`empty_pq = PriorityQueue()`)**:
+   - *State*: `self.elements = []`, `size = 0`.
+2. **`empty_pq.is_empty()`**:
+   - `len(self.elements) == 0` evaluates to `True`.
+3. **`empty_pq.size()`**:
+   - Returns `0`.
+4. **`empty_pq.peek()`**:
+   - `self.is_empty()` is `True`; returns `"Priority Queue is empty"` without raising `IndexError`.
+5. **`empty_pq.remove()`**:
+   - `self.is_empty()` is `True`; returns `"Priority Queue Underflow"` without raising `IndexError`.
 
 #### C++ Implementation
 

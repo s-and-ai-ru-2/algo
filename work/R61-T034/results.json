@@ -1,0 +1,68 @@
+{
+  "article": "docs/languages/Rust/rust-5.md",
+  "python_version": "3.15.2",
+  "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "original_example": {
+    "input": {
+      "number": 10
+    },
+    "expected_output": "11\n",
+    "actual_output": "11\n",
+    "passed": true
+  },
+  "invariant_example": {
+    "boundary_input": {
+      "start": 10,
+      "calls": 0
+    },
+    "bounded_variations": [
+      {
+        "start": 0,
+        "calls": 1,
+        "expected": 1
+      },
+      {
+        "start": -3,
+        "calls": 2,
+        "expected": -1
+      },
+      {
+        "start": 5,
+        "calls": 5,
+        "expected": 10
+      },
+      {
+        "start": 100,
+        "calls": 0,
+        "expected": 100
+      },
+      {
+        "start": "i32::MIN",
+        "calls": 1,
+        "expected": -2147483647
+      },
+      {
+        "start": "i32::MAX - 2",
+        "calls": 2,
+        "expected": 2147483647
+      }
+    ],
+    "overflow_inputs": [
+      {
+        "start": "i32::MAX",
+        "calls": 1
+      },
+      {
+        "value": "i32::MAX",
+        "operation": "increase_checked"
+      }
+    ],
+    "expected_output": "Original example: 11\nBoundary (start=10, calls=0): Ok(10)\nVariation (start=0, calls=1): Ok(1)\nVariation (start=-3, calls=2): Ok(-1)\nVariation (start=5, calls=5): Ok(10)\nVariation (start=100, calls=0): Ok(100)\nVariation (start=i32::MIN, calls=1): Ok(-2147483647)\nVariation (start=i32::MAX-2, calls=2): Ok(2147483647)\nOverflow (start=i32::MAX, calls=1): Err(\"i32 overflow\")\nChecked increment at i32::MAX: Err(\"i32 overflow\"); value=2147483647\n",
+    "actual_output": "Original example: 11\nBoundary (start=10, calls=0): Ok(10)\nVariation (start=0, calls=1): Ok(1)\nVariation (start=-3, calls=2): Ok(-1)\nVariation (start=5, calls=5): Ok(10)\nVariation (start=100, calls=0): Ok(100)\nVariation (start=i32::MIN, calls=1): Ok(-2147483647)\nVariation (start=i32::MAX-2, calls=2): Ok(2147483647)\nOverflow (start=i32::MAX, calls=1): Err(\"i32 overflow\")\nChecked increment at i32::MAX: Err(\"i32 overflow\"); value=2147483647\n",
+    "bounded_variations_passed": 6,
+    "invariant_assertions_passed": true,
+    "passed": true
+  },
+  "deliberately_incorrect_expected_output_rejected": true,
+  "checker_passed": true
+}

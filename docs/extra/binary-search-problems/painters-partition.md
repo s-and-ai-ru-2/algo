@@ -43,6 +43,8 @@ bool isPossible(vector<int> &boards, int n, int m, int maxAllowedTime) {
     int paintersCount = 1;
     int currentTime = 0;
 
+    // Invariant before each board: currentTime is the sum assigned to the active painter's
+    // contiguous suffix; paintersCount is the greedy number of painters needed for the prefix.
     for (int i = 0; i < n; i++) {
         if (boards[i] > maxAllowedTime) return false;
         if (currentTime + boards[i] <= maxAllowedTime) {
@@ -77,14 +79,53 @@ int minTimeToPaint(vector<int> &boards, int n, int m) {
     return ans;
 }
 
-int main() {
-    vector<int> boards = {40, 30, 10, 20};
-    int m = 2;
-    int n = boards.size();
-    int result = minTimeToPaint(boards, n, m);
-    cout << "Minimum Maximum Time is: " << result << endl;
-    return 0;
+bool checkCase(const string &name, vector<int> boards, int painters, int expected) {
+    int result = minTimeToPaint(boards, boards.size(), painters);
+    cout << name << ": " << result << "\n";
+    return result == expected;
 }
+
+int main() {
+    bool passed = true;
+
+    // Original worked example: contiguous groups [40] and [30, 10, 20] need 60 time.
+    vector<int> worked = {40, 30, 10, 20};
+    passed &= checkCase("worked example", worked, 2, 60);
+
+    // Smallest valid input: one board and one painter.
+    passed &= checkCase("single-board boundary", {1}, 1, 1);
+    passed &= checkCase("one painter", {5, 5, 5}, 1, 15);
+    passed &= checkCase("two painters", {5, 5, 5}, 2, 10);
+    passed &= checkCase("one per board", {1, 2, 3}, 3, 3);
+    passed &= checkCase("uneven boards", {2, 4, 6}, 2, 6);
+    passed &= checkCase("two boards, one painter", {2, 7}, 1, 9);
+
+    cout << "limit 50 feasible: "
+         << (isPossible(worked, worked.size(), 2, 50) ? "true" : "false") << "\n";
+    cout << "limit 60 feasible: "
+         << (isPossible(worked, worked.size(), 2, 60) ? "true" : "false") << "\n";
+    return passed ? 0 : 1;
+}
+```
+
+### Greedy Invariant and Boundary Check
+
+Before processing board `i`, `currentTime` is the total length of the active painter's contiguous suffix from the processed prefix, and `paintersCount` is the number of greedy contiguous groups needed for that prefix under the current limit. If the next board would exceed the limit, starting a new painter keeps every group within the limit; for nonnegative board lengths, this greedy choice uses the fewest painters for that limit.
+
+For the worked input `[40, 30, 10, 20]` with limit `50`, the state moves from `(painters=1, currentTime=40)` to `(2, 30)`, then `(2, 40)`, then `(3, 20)`. Three painters are needed, so limit `50` is infeasible with two painters. At limit `60`, the final state is `(2, 60)`, so the limit is feasible. The smallest valid instance, one board of length `1` and one painter, returns `1`; the precondition is a non-empty list of nonnegative lengths and at least one painter.
+
+The compiled example also checks six bounded variations in `main`, including the one-board boundary, one painter, two painters, and one painter per board.
+
+```text
+worked example: 60
+single-board boundary: 1
+one painter: 15
+two painters: 10
+one per board: 3
+uneven boards: 6
+two boards, one painter: 9
+limit 50 feasible: false
+limit 60 feasible: true
 ```
 
 ## Key Logic

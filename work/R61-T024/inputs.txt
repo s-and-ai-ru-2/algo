@@ -1,0 +1,1 @@
+Fixture: boards=[40, 30, 10, 20], painters=2. The checker also runs six variations: [1]/1, [5, 5, 5]/1, [5, 5, 5]/2, [1, 2, 3]/3, [2, 4, 6]/2, and [2, 7]/1.

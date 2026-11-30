@@ -1,0 +1,4 @@
+Python 3.14.7
+Node v24.22.3
+npm 10.8.2
+Apple clang version 21.0.0 (clang-2100.3.34.2)

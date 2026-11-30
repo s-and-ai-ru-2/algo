@@ -1,0 +1,9 @@
+worked example: 60
+single-board boundary: 1
+one painter: 15
+two painters: 10
+one per board: 3
+uneven boards: 6
+two boards, one painter: 9
+limit 50 feasible: false
+limit 60 feasible: true

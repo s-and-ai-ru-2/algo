@@ -1,0 +1,1 @@
+PASS: changing the worked-example expected value from 60 to 61 made the compiled program/checker fail.

@@ -1,0 +1,106 @@
+{
+  "article": "docs/extra/machine-learning/Long_Short_Term_Memory.md",
+  "python_version": "3.15.2",
+  "dependencies": {
+    "required": {
+      "math": "Python standard library"
+    },
+    "numpy_installed": false,
+    "tensorflow_installed": false
+  },
+  "process_global_state": {
+    "modified": false,
+    "restoration_required": false,
+    "result": "not_applicable_no_global_settings_changed"
+  },
+  "original_example": {
+    "input": "This movie was fantastic",
+    "expected_output": "Input: 'This movie was fantastic'\nVocabulary size: 15\nFirst time step: h=0.033752, c=0.067158\nFinal time step: h=0.234291, c=0.491843\nPredicted sentiment: Positive (score=0.584898)\nBoundary (empty input): h=0.000000, c=0.000000\nBoundary prediction: Negative (score=0.119203)\n",
+    "actual_output": "Input: 'This movie was fantastic'\nVocabulary size: 15\nFirst time step: h=0.033752, c=0.067158\nFinal time step: h=0.234291, c=0.491843\nPredicted sentiment: Positive (score=0.584898)\nBoundary (empty input): h=0.000000, c=0.000000\nBoundary prediction: Negative (score=0.119203)\n",
+    "passed": true
+  },
+  "boundary_example": {
+    "input": "",
+    "expected_state": {
+      "hidden": 0.0,
+      "cell": 0.0
+    },
+    "expected_sentiment": "Negative",
+    "actual_result": {
+      "input": "",
+      "score": 0.11920292202211755,
+      "sentiment": "Negative"
+    },
+    "passed": true
+  },
+  "bounded_variations": {
+    "fixtures": [
+      {
+        "input": "",
+        "vocabulary_size": 0,
+        "score": 0.119203,
+        "sentiment": "Negative"
+      },
+      {
+        "input": "a",
+        "vocabulary_size": 1,
+        "score": 0.519558,
+        "sentiment": "Positive"
+      },
+      {
+        "input": "ab",
+        "vocabulary_size": 2,
+        "score": 0.657792,
+        "sentiment": "Positive"
+      },
+      {
+        "input": "aaaa",
+        "vocabulary_size": 1,
+        "score": 0.846894,
+        "sentiment": "Positive"
+      },
+      {
+        "input": "This movie was fantastic",
+        "vocabulary_size": 15,
+        "score": 0.584898,
+        "sentiment": "Positive"
+      }
+    ],
+    "actual_results": [
+      {
+        "input": "",
+        "score": 0.11920292202211755,
+        "sentiment": "Negative"
+      },
+      {
+        "input": "a",
+        "score": 0.5195581832914374,
+        "sentiment": "Positive"
+      },
+      {
+        "input": "ab",
+        "score": 0.6577917855224267,
+        "sentiment": "Positive"
+      },
+      {
+        "input": "aaaa",
+        "score": 0.846893761111288,
+        "sentiment": "Positive"
+      },
+      {
+        "input": "This movie was fantastic",
+        "score": 0.5848979296831601,
+        "sentiment": "Positive"
+      }
+    ],
+    "passed": true
+  },
+  "reproducibility": {
+    "separate_process_runs": 3,
+    "outputs_identical": true,
+    "same_input_after_other_input_identical": true
+  },
+  "deliberately_incorrect_expected_output_rejected": true,
+  "documentation_build": "passed_exit_code_0",
+  "checker_passed": true
+}

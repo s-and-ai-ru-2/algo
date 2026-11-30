@@ -64,6 +64,30 @@ These steps succinctly outline the algorithm's approach to transforming the dire
     - Node 3 has an outgoing edge to node 4.
     - Node 4 has outgoing edges to nodes 1 and 2.
 
+### Tracing the Intermediate States:
+
+The core operation `reversed[destination].push_back(source)` flips each directed edge `source -> destination` into `destination -> source`:
+
+- **Pre-allocation**: `ans` is initialized to `graph.size()` empty lists (`[[], [], [], [], []]`) before iterating, because a destination vertex `x` can appear in `graph[i]` before `i` reaches `x` (for example, `i = 0` inserts into `ans[1]` and `ans[2]`), and nodes with zero in-degree (such as node `0`) must remain as `[]`.
+- **Ascending order**: Because `source` iterates from `0` to `n - 1`, incoming neighbors in each `ans[destination]` are appended in ascending order.
+
+For the worked example `graph = {{1, 2}, {4}, {4}, {1, 2}, {3}}`, `ans` evolves as follows:
+
+- Initialized (`n = 5`): `[[], [], [], [], []]`
+- After `source = 0` (`graph[0] = {1, 2}`): `[[], [0], [0], [], []]`
+- After `source = 1` (`graph[1] = {4}`): `[[], [0], [0], [], [1]]`
+- After `source = 2` (`graph[2] = {4}`): `[[], [0], [0], [], [1, 2]]`
+- After `source = 3` (`graph[3] = {1, 2}`): `[[], [0, 3], [0, 3], [], [1, 2]]`
+- After `source = 4` (`graph[4] = {3}`): `[[], [0, 3], [0, 3], [4], [1, 2]]`
+
+### Boundary Example:
+
+Consistent with the contract (`n` nodes labeled `0, 1, ..., n - 1`), consider a minimal graph with `n = 1` isolated node and no edges:
+
+- **Input**: `{{}}` (represented as `[[]]`)
+- **Expected Output**: `[[]]`
+- **Trace**: `ans` is initialized to `[[]]` (`size = 1`). Since `graph[0]` is empty, the inner loop executes zero times and `ans` remains `[[]]`.
+
 ### Diagrammatic Representation of the input:
 ![directed_graph](https://github.com/user-attachments/assets/b3a8fc46-e508-45a0-bf97-458c2054f085)
 
@@ -75,19 +99,54 @@ These steps succinctly outline the algorithm's approach to transforming the dire
 ### C++ Implementation:
 
 ```cpp
-
 #include <iostream>
+#include <ostream>
+#include <sstream>
+#include <string>
 #include <vector>
 
 using namespace std;
 
+string formatAdjacencyList(const vector<vector<int>>& adj) {
+    ostringstream out;
+    out << "[";
+    for (size_t i = 0; i < adj.size(); ++i) {
+        if (i > 0) out << ", ";
+        out << "[";
+        for (size_t j = 0; j < adj[i].size(); ++j) {
+            if (j > 0) out << ", ";
+            out << adj[i][j];
+        }
+        out << "]";
+    }
+    out << "]";
+    return out.str();
+}
+
 class Solution {
+private:
+    // Flip one directed edge (source -> destination) into (destination -> source).
+    // Requires `reversed` to be pre-sized to `graph.size()` so `reversed[destination]`
+    // already exists before vertex `destination` is visited in the outer loop.
+    static void reverseEdge(vector<vector<int>>& reversed, int source, int destination) {
+        reversed[destination].push_back(source);
+    }
+
 public:
-    vector<vector<int>> solve(vector<vector<int>>& graph) {
+    vector<vector<int>> solve(vector<vector<int>>& graph, ostream* traceOut = nullptr) {
         vector<vector<int>> ans(graph.size());
-        for (int i = 0; i < graph.size(); ++i) {
-            for (int x : graph[i]) {
-                ans[x].push_back(i);
+        if (traceOut != nullptr) {
+            *traceOut << "Initial ans: " << formatAdjacencyList(ans) << "\n";
+        }
+
+        // Iterating `source` from 0 to n - 1 appends reversed neighbors in ascending order.
+        for (size_t source = 0; source < graph.size(); ++source) {
+            for (int destination : graph[source]) {
+                reverseEdge(ans, static_cast<int>(source), destination);
+            }
+            if (traceOut != nullptr) {
+                *traceOut << "After source " << source << ": "
+                          << formatAdjacencyList(ans) << "\n";
             }
         }
         return ans;
@@ -96,18 +155,34 @@ public:
 
 int main() {
     Solution ob;
-    vector<vector<int>> graph = {{1, 2}, {4}, {4}, {1, 2}, {3}};
-    vector<vector<int>> result = ob.solve(graph);
 
-    // Print the result
-    for (const auto& vec : result) {
-        cout << "[ ";
-        for (int val : vec) {
-            cout << val << " ";
-        }
-        cout << "]" << endl;
-    }
+    // 1. Worked example from the article
+    vector<vector<int>> graph = {{1, 2}, {4}, {4}, {1, 2}, {3}};
+    cout << "Worked example input: " << formatAdjacencyList(graph) << "\n";
+    vector<vector<int>> result = ob.solve(graph, &cout);
+    cout << "Worked example output: " << formatAdjacencyList(result) << "\n";
+
+    // 2. Boundary example: 1 isolated node (0 edges)
+    vector<vector<int>> boundaryGraph = {{}};
+    cout << "Boundary example input: " << formatAdjacencyList(boundaryGraph) << "\n";
+    vector<vector<int>> boundaryResult = ob.solve(boundaryGraph);
+    cout << "Boundary example output: " << formatAdjacencyList(boundaryResult) << "\n";
 
     return 0;
 }
+```
+
+#### Expected Program Output:
+
+```text
+Worked example input: [[1, 2], [4], [4], [1, 2], [3]]
+Initial ans: [[], [], [], [], []]
+After source 0: [[], [0], [0], [], []]
+After source 1: [[], [0], [0], [], [1]]
+After source 2: [[], [0], [0], [], [1, 2]]
+After source 3: [[], [0, 3], [0, 3], [], [1, 2]]
+After source 4: [[], [0, 3], [0, 3], [4], [1, 2]]
+Worked example output: [[], [0, 3], [0, 3], [4], [1, 2]]
+Boundary example input: [[]]
+Boundary example output: [[]]
 ```

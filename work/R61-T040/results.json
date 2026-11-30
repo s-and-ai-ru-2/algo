@@ -1,0 +1,67 @@
+{
+  "document": "docs/extra/algorithms/Scheduling Algorithms/EarliestDeadlineFirst.md",
+  "tool_versions": {
+    "python3": "3.9.6",
+    "node": "v26.13.1",
+    "npm": "11.20.0"
+  },
+  "inputs": {
+    "worked_example_processes": [
+      [
+        1,
+        3,
+        4
+      ],
+      [
+        2,
+        2,
+        2
+      ],
+      [
+        3,
+        1,
+        3
+      ]
+    ],
+    "boundary_single_process": [
+      [
+        1,
+        5,
+        10
+      ]
+    ],
+    "boundary_empty_process": []
+  },
+  "expected": {
+    "output_lines": [
+      "Process ID\tBurst Time\tDeadline\tWaiting Time\tTurnaround Time",
+      "2\t\t2\t\t2\t\t0\t\t2",
+      "3\t\t1\t\t3\t\t2\t\t3",
+      "1\t\t3\t\t4\t\t3\t\t6",
+      "Average waiting time = 1.67",
+      "Average turnaround time = 3.67",
+      "Boundary Single: Wait = [0], Turnaround = [5]",
+      "Boundary Empty: Wait = [], Turnaround = []"
+    ]
+  },
+  "actual": {
+    "output_lines": [
+      "Process ID\tBurst Time\tDeadline\tWaiting Time\tTurnaround Time",
+      "2\t\t2\t\t2\t\t0\t\t2",
+      "3\t\t1\t\t3\t\t2\t\t3",
+      "1\t\t3\t\t4\t\t3\t\t6",
+      "Average waiting time = 1.67",
+      "Average turnaround time = 3.67",
+      "Boundary Single: Wait = [0], Turnaround = [5]",
+      "Boundary Empty: Wait = [], Turnaround = []"
+    ]
+  },
+  "mutation_test": {
+    "mutation_target": "wait_times[i] = processes[i - 1][1] + wait_times[i - 1]",
+    "mutant_operation": "wait_times[i] = processes[i][1] + wait_times[i - 1]",
+    "mutant_caught": true,
+    "mutant_produced_corrupted_wait": true
+  },
+  "doc_expected_block_matches": true,
+  "passed": true
+}

@@ -1,0 +1,17 @@
+{
+  "command": "npm run build",
+  "environment": "Node 22 runtime via temporary PATH override",
+  "node_version": "v22.23.5",
+  "npm_version": "11.16.0",
+  "exit_code": 0,
+  "locales_generated": [
+    "en",
+    "hi"
+  ],
+  "nonfatal_warnings": [
+    "Unrelated broken anchor /algo/stories/#explore",
+    "Unrelated broken anchor /algo/hi/stories/#explore",
+    "Optional ws modules bufferutil and utf-8-validate are absent",
+    "Docusaurus update check could not access the local config store"
+  ]
+}

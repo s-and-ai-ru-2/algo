@@ -1,0 +1,2 @@
+POST /welcome.php body: name=Ada+Lovelace&email=ada%40example.test
+GET /welcome.php?name=Ada+Lovelace&email=ada%40example.test

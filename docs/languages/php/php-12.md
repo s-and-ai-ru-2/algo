@@ -36,6 +36,32 @@ Forms are the primary way users submit data to php scripts. php handles form dat
 </html>
 ```
 
+### POST and GET with the Same Fixture
+
+The form above submits these fields with `POST`, so the browser places their encoded values in the request body and leaves them out of the URL. The alternative below keeps the same field names and destination but uses `GET`; the browser puts the encoded values in the query string instead. For the fixture `name=Ada Lovelace` and `email=ada@example.test`, the two request representations are:
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+
+<form method="get" action="welcome.php">
+    Name: <input type="text" name="name"><br>
+    Email: <input type="text" name="email"><br>
+    <input type="submit" value="Submit">
+</form>
+
+</body>
+</html>
+```
+
+```text
+POST /welcome.php body: name=Ada+Lovelace&email=ada%40example.test
+GET /welcome.php?name=Ada+Lovelace&email=ada%40example.test
+```
+
+The field values are the same; only their intermediate representation differs. A query string is visible in the address bar and can be bookmarked, while the POST fields are sent in the request body. Neither method encrypts data, so sensitive values still require HTTPS and should not be submitted through a URL.
+
 * * *
 
 ## Processing Form Data

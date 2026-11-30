@@ -1,0 +1,1 @@
+PASS: changing the alternative form to POST caused check.py to exit non-zero.

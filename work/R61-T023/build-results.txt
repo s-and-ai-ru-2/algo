@@ -1,0 +1,8 @@
+Command: npm run build
+Result: PASS. Docusaurus generated both English and Hindi static sites.
+
+Warnings observed in the existing repository during the build:
+- The /stories/ page links to a missing #explore anchor in both locales.
+- Optional ws accelerators bufferutil and utf-8-validate are not installed.
+
+The changed PHP article section rendered successfully with the two HTML forms and their encoded request representations.

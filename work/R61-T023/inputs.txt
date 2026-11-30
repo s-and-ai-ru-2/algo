@@ -1,0 +1,1 @@
+Fixture from fixture.json: name=Ada Lovelace; email=ada@example.test. The same values are serialized as a POST body and as a GET query string.

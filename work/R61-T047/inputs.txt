@@ -1,0 +1,8 @@
+Table schema: Products(ProductID INT PRIMARY KEY, ProductName TEXT NOT NULL, CategoryID INT).
+Worked rows:
+- ProductID 1: ProductName 'Laptop', CategoryID 1 (matches WHEN 1 -> 'Electronics')
+- ProductID 2: ProductName 'Desk', CategoryID 2 (matches WHEN 2 -> 'Furniture')
+- ProductID 3: ProductName 'Apples', CategoryID 3 (matches WHEN 3 -> 'Groceries')
+- ProductID 4: ProductName 'Notebook', CategoryID 4 (unmatched category ID falls through to ELSE 'Other')
+Boundary rows:
+- ProductID 5: ProductName 'Gift Card', CategoryID NULL (tests SQL three-valued logic UNKNOWN equality in Simple CASE; falls through to ELSE 'Other' and evaluates to NULL when ELSE is omitted)

@@ -1,0 +1,1 @@
+PASS: deliberately replacing 'Electronics' with 'DeliberateWrongCategory' caused check.py to exit non-zero.

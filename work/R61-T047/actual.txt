@@ -1,0 +1,7 @@
+ProductName  CategoryLabel  BoundaryNoElse
+-----------  -------------  --------------
+Laptop       Electronics    Electronics
+Desk         Furniture      Furniture
+Apples       Groceries      Groceries
+Notebook     Other          NULL
+Gift Card    Other          NULL

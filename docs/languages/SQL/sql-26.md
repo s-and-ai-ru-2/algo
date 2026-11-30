@@ -48,6 +48,69 @@ SELECT column_name,
 FROM table_name;
 ```
 
+#### Worked Example and Boundary Execution
+
+To see how the Simple `CASE` expression executes on concrete data, consider a `Products` table containing typical categories (1: Electronics, 2: Furniture, 3: Groceries), an unmatched category ID (`4`), and a boundary record with a `NULL` category:
+
+```sql
+-- Create fixture table
+CREATE TABLE Products (
+    ProductID INTEGER PRIMARY KEY,
+    ProductName TEXT NOT NULL,
+    CategoryID INTEGER
+);
+
+-- Populate fixture rows (worked categories, unmatched category, and NULL boundary)
+INSERT INTO Products (ProductID, ProductName, CategoryID) VALUES
+(1, 'Laptop', 1),
+(2, 'Desk', 2),
+(3, 'Apples', 3),
+(4, 'Notebook', 4),
+(5, 'Gift Card', NULL);
+
+-- Execute Simple CASE worked example and boundary evaluation (omitting ELSE)
+SELECT 
+    ProductName,
+    CASE CategoryID
+        WHEN 1 THEN 'Electronics'
+        WHEN 2 THEN 'Furniture'
+        WHEN 3 THEN 'Groceries'
+        ELSE 'Other'
+    END AS CategoryLabel,
+    CASE CategoryID
+        WHEN 1 THEN 'Electronics'
+        WHEN 2 THEN 'Furniture'
+        WHEN 3 THEN 'Groceries'
+    END AS BoundaryNoElse
+FROM Products;
+```
+
+```text
+ProductName  CategoryLabel  BoundaryNoElse
+-----------  -------------  --------------
+Laptop       Electronics    Electronics
+Desk         Furniture      Furniture
+Apples       Groceries      Groceries
+Notebook     Other          NULL
+Gift Card    Other          NULL
+```
+
+#### Step-by-Step Derivation and Intermediate States
+
+Evaluating the query against the relation corresponds directly to a row-wise scan (similar to an array `map` operation) followed by sequential branch matching:
+
+1. **Relation Scan (Row Iteration):**
+   The SQL execution engine streams each tuple `(ProductID, ProductName, CategoryID)` from `Products`.
+2. **Key Extraction & Sequential Comparison:**
+   For each tuple, the scalar expression `CategoryID` is evaluated against each `WHEN` target value in lexical order:
+   - **Row 1 (`'Laptop'`, `1`):** `CategoryID = 1` matches the first branch `WHEN 1`. Evaluation short-circuits, assigning `CategoryLabel = 'Electronics'`. Similarly, `BoundaryNoElse` matches and yields `'Electronics'`.
+   - **Row 2 (`'Desk'`, `2`):** `CategoryID = 1` is FALSE; `CategoryID = 2` matches `WHEN 2`. Evaluation short-circuits, yielding `CategoryLabel = 'Furniture'` and `BoundaryNoElse = 'Furniture'`.
+   - **Row 3 (`'Apples'`, `3`):** `CategoryID = 1` and `CategoryID = 2` are FALSE; `CategoryID = 3` matches `WHEN 3`. Evaluation yields `CategoryLabel = 'Groceries'` and `BoundaryNoElse = 'Groceries'`.
+   - **Row 4 (`'Notebook'`, `4`):** `CategoryID` matches neither 1, 2, nor 3. For `CategoryLabel`, evaluation falls through to the explicit `ELSE 'Other'`. For `BoundaryNoElse`, no `ELSE` branch is specified; following the SQL standard contract, it yields `NULL`.
+   - **Row 5 Boundary (`'Gift Card'`, `NULL`):** In SQL three-valued logic, comparing `NULL` to any literal (`NULL = 1`, `NULL = 2`, `NULL = 3`) evaluates to `UNKNOWN` (not `TRUE`). Consequently, no `WHEN` branch matches. `CategoryLabel` falls through to the `ELSE` branch yielding `'Other'`, while `BoundaryNoElse` defaults to `NULL`.
+3. **Projection:**
+   The intermediate values are projected into the final output relation with column aliases `ProductName`, `CategoryLabel`, and `BoundaryNoElse`.
+
 ### Key Points
 * Simple CASE compares an expression to a list of values and returns the corresponding result.
 * Searched CASE evaluates a list of conditions and returns the result for the first condition that is TRUE.

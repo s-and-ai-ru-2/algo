@@ -1,0 +1,9 @@
+Command: python3 work/R61-T047/check.py && npm run build
+Result: PASS. Docusaurus compiled and built both English and Hindi locales successfully.
+
+Evidence:
+- Executed SQL script extracted directly from docs/languages/SQL/sql-26.md.
+- sqlite3 CLI execution matched expected.txt verbatim.
+- Internal database row tuple validation passed against sqlite3 in-memory engine.
+- Negative test verified non-zero failure upon simulated data deviation.
+- Static HTML generation verified at build/docs/languages/SQL/sql-case-expression/index.html with all code fences, markdown tables, and headings intact.

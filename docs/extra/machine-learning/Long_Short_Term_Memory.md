@@ -117,40 +117,77 @@ LSTMs process data in sequential order, using the previous hidden state and cell
   LSTMs need memory proportional to the sequence length $T$ and the number of hidden units $h$, resulting in a space complexity of $O(T \cdot h)$.
 
 ### Example:
-Consider an example where we use an LSTM to perform sentiment analysis on text data:
+This small character-level example passes the original sentence through one LSTM unit and a fixed binary output layer. It is a forward-pass demonstration, not a trained sentiment model: the fixed weights make the gate calculations visible without a dataset or random initialization.
+
+The original version assigned character IDs by iterating over `set(text)`, whose order can vary between Python processes. It also relied on randomly initialized TensorFlow weights and the default training shuffle, so repeated runs could produce different results. Its integer input had shape `(1, time)` even though an LSTM expects `(batch, time, features)`. Here, sorting the character vocabulary makes encoding stable, and each character is represented by one scalar feature. The hidden state `h` and cell state `c` are initialized inside `run_lstm` for every call. At each time step the input, forget, candidate, and output gates update `c` and `h`; those states are passed to the next character. No process-wide random settings are changed.
+
+For a character feature $x_t$, the gates use the current input and previous hidden state: $i_t=\sigma(0.2x_t+0.1h_{t-1})$, $f_t=\sigma(0.1x_t+0.2h_{t-1})$, $g_t=\tanh(x_t+0.1h_{t-1})$, and $o_t=\sigma(0.1x_t+0.1h_{t-1})$. The cell and hidden states then update as $c_t=f_tc_{t-1}+i_tg_t$ and $h_t=o_t\tanh(c_t)$. A fixed sigmoid output layer converts the final hidden state to a score; scores above `0.5` are labeled positive.
 
 ```python
-import numpy as np
-import tensorflow as tf
-from tensorflow.keras import layers, models
+import math
 
-# Sample input data (e.g., text sequence for sentiment analysis)
+def sigmoid(value):
+    return 1.0 / (1.0 + math.exp(-value))
+
+
+def run_lstm(text):
+    vocabulary = sorted(set(text))
+    char_to_idx = {char: index for index, char in enumerate(vocabulary)}
+    hidden_state = 0.0
+    cell_state = 0.0
+    first_state = (hidden_state, cell_state)
+
+    for position, char in enumerate(text):
+        # A stable scalar feature in (0, 1] for this character-level example.
+        x = (char_to_idx[char] + 1) / len(vocabulary)
+        input_gate = sigmoid(0.2 * x + 0.1 * hidden_state)
+        forget_gate = sigmoid(0.1 * x + 0.2 * hidden_state)
+        candidate = math.tanh(x + 0.1 * hidden_state)
+        output_gate = sigmoid(0.1 * x + 0.1 * hidden_state)
+
+        cell_state = forget_gate * cell_state + input_gate * candidate
+        hidden_state = output_gate * math.tanh(cell_state)
+        if position == 0:
+            first_state = (hidden_state, cell_state)
+
+    score = sigmoid(10.0 * hidden_state - 2.0)
+    sentiment = "Positive" if score > 0.5 else "Negative"
+    return len(vocabulary), first_state, (hidden_state, cell_state), score, sentiment
+
+
 text = "This movie was fantastic"
-char_to_idx = {ch: idx for idx, ch in enumerate(set(text))}
-idx_to_char = {idx: ch for ch, idx in char_to_idx.items()}
-input_seq = [char_to_idx[ch] for ch in text]
+vocabulary_size, first_state, final_state, score, sentiment = run_lstm(text)
+print(f"Input: {text!r}")
+print(f"Vocabulary size: {vocabulary_size}")
+print(f"First time step: h={first_state[0]:.6f}, c={first_state[1]:.6f}")
+print(f"Final time step: h={final_state[0]:.6f}, c={final_state[1]:.6f}")
+print(f"Predicted sentiment: {sentiment} (score={score:.6f})")
 
-# Prepare input data
-input_seq = np.array(input_seq).reshape(1, -1)
-
-# LSTM Model
-model = models.Sequential()
-
-# LSTM Layer
-model.add(layers.LSTM(50, input_shape=(None, len(char_to_idx))))
-model.add(layers.Dense(1, activation='sigmoid'))  # Binary sentiment classification
-
-# Compile model
-model.compile(optimizer='adam', loss='binary_crossentropy')
-
-# Train the model (for illustration, usually requires more training)
-model.fit(input_seq, np.array([1]), epochs=100)  # Example of positive sentiment
-
-# Predict sentiment
-prediction = model.predict(input_seq)
-predicted_sentiment = "Positive" if prediction > 0.5 else "Negative"
-print(f"Predicted Sentiment: {predicted_sentiment}")
+# Boundary: an empty sequence performs no updates and keeps the zero initial state.
+_, _, boundary_state, boundary_score, boundary_sentiment = run_lstm("")
+print(
+    f"Boundary (empty input): h={boundary_state[0]:.6f}, "
+    f"c={boundary_state[1]:.6f}"
+)
+print(
+    f"Boundary prediction: {boundary_sentiment} "
+    f"(score={boundary_score:.6f})"
+)
 ```
+
+Expected output:
+
+```text
+Input: 'This movie was fantastic'
+Vocabulary size: 15
+First time step: h=0.033752, c=0.067158
+Final time step: h=0.234291, c=0.491843
+Predicted sentiment: Positive (score=0.584898)
+Boundary (empty input): h=0.000000, c=0.000000
+Boundary prediction: Negative (score=0.119203)
+```
+
+The input sequence is the characters in `This movie was fantastic`; the sorted vocabulary maps each character to a stable scalar feature. The first state shows the result after the initial `T`; the final state is carried through all 24 characters. For an empty sequence there is no time step, so both states remain at their zero initial values and the output layer returns its baseline score. These hand-set weights illustrate LSTM state flow and a binary output; they are not evidence that a model has learned sentiment from data.
 
 ### Applications of LSTMs:
 - **Natural Language Processing (NLP)**:  

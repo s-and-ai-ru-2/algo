@@ -1,0 +1,18 @@
+{
+  "command": "npm run build",
+  "node_version": "v24.18.0",
+  "npm_version": "11.16.0",
+  "exit_code": 0,
+  "locales_generated": [
+    "en",
+    "hi"
+  ],
+  "nonfatal_warnings": [
+    "Unrelated broken anchor /algo/stories/#explore",
+    "Unrelated broken anchor /algo/hi/stories/#explore",
+    "Optional ws modules bufferutil and utf-8-validate are absent",
+    "Webpack cache dependency snapshots could not be created",
+    "Docusaurus update check could not access the local config store"
+  ],
+  "prebuild_generated_files_restored": true
+}

@@ -1,0 +1,85 @@
+{
+  "document": "docs/extra/graphs/graph-reversal.md",
+  "compiler": "/usr/bin/g++",
+  "tool_versions": {
+    "python3": "Python 3.9.6",
+    "cpp_compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "node": "v26.13.1",
+    "npm": "11.20.0"
+  },
+  "inputs": {
+    "worked_example": [
+      [
+        1,
+        2
+      ],
+      [
+        4
+      ],
+      [
+        4
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        3
+      ]
+    ],
+    "boundary_example": [
+      []
+    ]
+  },
+  "expected": {
+    "worked_example_output": [
+      [],
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        4
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "boundary_example_output": [
+      []
+    ],
+    "lines": [
+      "Worked example input: [[1, 2], [4], [4], [1, 2], [3]]",
+      "Initial ans: [[], [], [], [], []]",
+      "After source 0: [[], [0], [0], [], []]",
+      "After source 1: [[], [0], [0], [], [1]]",
+      "After source 2: [[], [0], [0], [], [1, 2]]",
+      "After source 3: [[], [0, 3], [0, 3], [], [1, 2]]",
+      "After source 4: [[], [0, 3], [0, 3], [4], [1, 2]]",
+      "Worked example output: [[], [0, 3], [0, 3], [4], [1, 2]]",
+      "Boundary example input: [[]]",
+      "Boundary example output: [[]]"
+    ]
+  },
+  "actual": {
+    "lines": [
+      "Worked example input: [[1, 2], [4], [4], [1, 2], [3]]",
+      "Initial ans: [[], [], [], [], []]",
+      "After source 0: [[], [0], [0], [], []]",
+      "After source 1: [[], [0], [0], [], [1]]",
+      "After source 2: [[], [0], [0], [], [1, 2]]",
+      "After source 3: [[], [0, 3], [0, 3], [], [1, 2]]",
+      "After source 4: [[], [0, 3], [0, 3], [4], [1, 2]]",
+      "Worked example output: [[], [0, 3], [0, 3], [4], [1, 2]]",
+      "Boundary example input: [[]]",
+      "Boundary example output: [[]]"
+    ]
+  },
+  "doc_expected_block_matches": true,
+  "passed": true
+}

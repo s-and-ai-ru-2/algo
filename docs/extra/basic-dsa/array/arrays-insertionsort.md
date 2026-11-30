@@ -63,45 +63,14 @@ Insertion sort can be compared to sorting a deck of cards. You start with an emp
 
 ## How Insertion Sort Works?
 
-Let's understand how the Insertion Sort algorithm works with an example:
+Consider the original input `arr = [12, 11, 13, 5, 6]`, sorted in ascending order. In the existing key-and-shift method, each pass saves the next value as `key`, shifts larger values one slot to the right, then puts the key in the gap.
 
-Consider an array `arr = [12, 11, 13, 5, 6]` that we want to sort in ascending order using the Insertion Sort algorithm.
+1. Insert `11`: shift `12`, then place `11` → `[11, 12, 13, 5, 6]`.
+2. Insert `13`: `12` is not greater than `13`, so no values move → `[11, 12, 13, 5, 6]`.
+3. Insert `5`: the shifts produce `[11, 12, 13, 13, 6]`, `[11, 12, 12, 13, 6]`, and `[11, 11, 12, 13, 6]`; place `5` → `[5, 11, 12, 13, 6]`.
+4. Insert `6`: shift `13`, `12`, and `11`, then place `6` → `[5, 6, 11, 12, 13]`.
 
-1. **Initial Array:** `[12, 11, 13, 5, 6]`
-2. **Step 1:** Start from the second element (index 1) and compare it with the previous element.
-   - Compare `11` with `12`. Since `11` is smaller, swap them.
-   - **Array after Step 1:** `[11, 12, 13, 5, 6]`
-   - The array is partially sorted from index 0 to 1.
-   - The current array looks like this: `[11, 12, 13, 5, 6]`
-   - The sorted part is `[11, 12]`, and the unsorted part is `[13, 5, 6]`.
-   - The key element is `13`.
-   - The key element is compared with the elements in the sorted part.
-   - Since `13` is greater than `12`, no swap is needed.
-   - The array remains the same: `[11, 12, 13, 5, 6]`
-   - The array is partially sorted from index 0 to 2.
-   - The current array looks like this: `[11, 12, 13, 5, 6]`
-   - The sorted part is `[11, 12, 13]`, and the unsorted part is `[5, 6]`.
-   - The key element is `5`.
-   - The key element is compared with the elements in the sorted part.
-   - Since `5` is smaller than `13`, `12`, and `11`, it is moved to the left.
-   - **Array after Step 1:** `[5, 11, 12, 13, 6]`
-   - The array is partially sorted from index 0 to 3.
-   - The current array looks like this: `[5, 11, 12, 13, 6]`
-   - The sorted part is `[5, 11, 12, 13]`, and the unsorted part is `[6]`.
-   - The key element is `6`.
-   - The key element is compared with the elements in the sorted part.
-   - Since `6` is smaller than `13`, it is moved to the left.
-   - Since `6` is smaller than `12`, it is moved to the left.
-   - Since `6` is smaller than `11`, it is moved to the left.
-   - **Array after Step 1:** `[5, 6, 11, 12, 13]`
-   - The array is now sorted.
-   - The sorted array is `[5, 6, 11, 12, 13]`.
-
-3. **Final Sorted Array:** `[5, 6, 11, 12, 13]`
-4. The array is now sorted in ascending order using the Insertion Sort algorithm.
-5. The time complexity of the Insertion Sort algorithm is ***O(n<sup>2</sup>)*** in the worst-case scenario.
-6. The space complexity of the Insertion Sort algorithm is ***O(1)***.
-7. The Insertion Sort algorithm is efficient for small data sets and partially sorted data sets.
+The alternative adjacent-swap method moves the key left one position at a time. While inserting `5`, its intermediate arrays are `[11, 12, 5, 13, 6]`, `[11, 5, 12, 13, 6]`, then `[5, 11, 12, 13, 6]`. Both methods leave the same sorted prefix after each pass; their intermediate moves differ.
 
 ## Visualization
 
@@ -140,32 +109,169 @@ The insertion sort algorithm works as follows:
 
 ## Implementation
 
-Here's the implementation of the Insertion Sort algorithm in JavaScript:
+Both examples below use the same original input and the same boundary cases. Each function sorts its input array in place and returns it. The optional callback only records a copy after each pass for the worked example.
 
-```javascript title="Insertion Sort"
-function insertionSort(arr) {
-    const n = arr.length;
-    for (let i = 1; i < n; i++) {
-        let key = arr[i];
+### Method 1: key and shift (existing implementation)
+
+This is the original method: hold the key outside the sorted prefix, shift each larger value right, and place the key once its position is found.
+
+```javascript
+function insertionSort(arr, afterPass = null) {
+    for (let i = 1; i < arr.length; i++) {
+        const key = arr[i];
         let j = i - 1;
         while (j >= 0 && arr[j] > key) {
             arr[j + 1] = arr[j];
-            j = j - 1;
+            j--;
         }
         arr[j + 1] = key;
+        if (afterPass) afterPass(arr.slice());
     }
     return arr;
 }
 
-const arr = [12, 11, 13, 5, 6];
-console.log(insertionSort(arr)); // Output: [5, 6, 11, 12, 13]
+const originalInput = [12, 11, 13, 5, 6];
+const passStates = [];
+const sorted = insertionSort(originalInput.slice(), state => passStates.push(state));
+if (JSON.stringify(sorted) !== JSON.stringify([5, 6, 11, 12, 13])) {
+    throw new Error("Original example did not sort as expected");
+}
+
+const boundaryInputs = {
+    empty: [],
+    single: [42],
+    alreadySorted: [1, 2, 3, 4],
+    reverseSorted: [4, 3, 2, 1],
+    duplicates: [3, 2, 3, -1, 2]
+};
+const expectedCases = {
+    empty: [],
+    single: [42],
+    alreadySorted: [1, 2, 3, 4],
+    reverseSorted: [1, 2, 3, 4],
+    duplicates: [-1, 2, 2, 3, 3]
+};
+const cases = {};
+for (const [name, input] of Object.entries(boundaryInputs)) {
+    const result = insertionSort(input.slice());
+    if (JSON.stringify(result) !== JSON.stringify(expectedCases[name])) {
+        throw new Error(`Method 1 failed the ${name} case`);
+    }
+    cases[name] = result;
+}
+
+console.log(JSON.stringify({
+    original: { input: originalInput, passStates, sorted },
+    cases
+}, null, 2));
+```
+
+Expected output:
+
+```json
+{
+  "original": {
+    "input": [12, 11, 13, 5, 6],
+    "passStates": [
+      [11, 12, 13, 5, 6],
+      [11, 12, 13, 5, 6],
+      [5, 11, 12, 13, 6],
+      [5, 6, 11, 12, 13]
+    ],
+    "sorted": [5, 6, 11, 12, 13]
+  },
+  "cases": {
+    "empty": [],
+    "single": [42],
+    "alreadySorted": [1, 2, 3, 4],
+    "reverseSorted": [1, 2, 3, 4],
+    "duplicates": [-1, 2, 2, 3, 3]
+  }
+}
+```
+
+### Method 2: adjacent swaps
+
+This alternative still inserts each next element into the sorted prefix, but it repeatedly swaps the key with its larger left neighbor instead of saving a key and shifting a run of values.
+
+```javascript
+function insertionSortBySwaps(arr, afterPass = null) {
+    for (let i = 1; i < arr.length; i++) {
+        let j = i;
+        while (j > 0 && arr[j - 1] > arr[j]) {
+            [arr[j - 1], arr[j]] = [arr[j], arr[j - 1]];
+            j--;
+        }
+        if (afterPass) afterPass(arr.slice());
+    }
+    return arr;
+}
+
+const originalInput = [12, 11, 13, 5, 6];
+const passStates = [];
+const sorted = insertionSortBySwaps(originalInput.slice(), state => passStates.push(state));
+if (JSON.stringify(sorted) !== JSON.stringify([5, 6, 11, 12, 13])) {
+    throw new Error("Original example did not sort as expected");
+}
+
+const boundaryInputs = {
+    empty: [],
+    single: [42],
+    alreadySorted: [1, 2, 3, 4],
+    reverseSorted: [4, 3, 2, 1],
+    duplicates: [3, 2, 3, -1, 2]
+};
+const expectedCases = {
+    empty: [],
+    single: [42],
+    alreadySorted: [1, 2, 3, 4],
+    reverseSorted: [1, 2, 3, 4],
+    duplicates: [-1, 2, 2, 3, 3]
+};
+const cases = {};
+for (const [name, input] of Object.entries(boundaryInputs)) {
+    const result = insertionSortBySwaps(input.slice());
+    if (JSON.stringify(result) !== JSON.stringify(expectedCases[name])) {
+        throw new Error(`Method 2 failed the ${name} case`);
+    }
+    cases[name] = result;
+}
+
+console.log(JSON.stringify({
+    original: { input: originalInput, passStates, sorted },
+    cases
+}, null, 2));
+```
+
+Expected output:
+
+```json
+{
+  "original": {
+    "input": [12, 11, 13, 5, 6],
+    "passStates": [
+      [11, 12, 13, 5, 6],
+      [11, 12, 13, 5, 6],
+      [5, 11, 12, 13, 6],
+      [5, 6, 11, 12, 13]
+    ],
+    "sorted": [5, 6, 11, 12, 13]
+  },
+  "cases": {
+    "empty": [],
+    "single": [42],
+    "alreadySorted": [1, 2, 3, 4],
+    "reverseSorted": [1, 2, 3, 4],
+    "duplicates": [-1, 2, 2, 3, 3]
+  }
+}
 ```
 
 ## Complexity Analysis
 
-The time complexity of the Insertion Sort algorithm is ***O(n<sup>2</sup>)*** in the worst-case scenario when the array is sorted in reverse order. The best-case time complexity is ***O(n)*** when the array is already sorted.
+Both methods take **O(n)** time in the best case, when the array is already sorted, because each pass makes one comparison and no moves. Their average and worst-case time are **O(n²)**; a reverse-sorted array makes each new element travel across the sorted prefix. Both algorithms sort in place with **O(1)** auxiliary space, excluding the optional pass snapshots used only to display this example.
 
-The space complexity of the Insertion Sort algorithm is ***O(1)*** since it requires only a constant amount of additional memory space.
+Both methods are **stable** because they move an element only when the preceding value is strictly greater (`>`). Equal values are not moved past each other. The key-and-shift method writes each shifted value once and places the saved key; the adjacent-swap method writes two positions per swap. This describes their operations, not a claim that one runs faster in general.
 
 ## References
 

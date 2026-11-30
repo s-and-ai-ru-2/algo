@@ -1,0 +1,55 @@
+{
+  "document": "docs/languages/swift/merge-sort.md",
+  "tool_versions": {
+    "python3": "3.9.6",
+    "swift": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
+    "node": "v26.13.1",
+    "npm": "11.20.0"
+  },
+  "inputs": {
+    "worked_example": [
+      12,
+      11,
+      13,
+      5,
+      6,
+      7
+    ],
+    "boundary_empty": [],
+    "boundary_single": [
+      42
+    ],
+    "boundary_duplicates": [
+      5,
+      2,
+      5,
+      1
+    ]
+  },
+  "expected": {
+    "output_lines": [
+      "Worked Example Input: [12, 11, 13, 5, 6, 7]",
+      "Worked Example Output: [5, 6, 7, 11, 12, 13]",
+      "Boundary Empty Input: []",
+      "Boundary Empty Output: []",
+      "Boundary Single Input: [42]",
+      "Boundary Single Output: [42]",
+      "Duplicates Input: [5, 2, 5, 1]",
+      "Duplicates Output: [1, 2, 5, 5]"
+    ]
+  },
+  "actual": {
+    "output_lines": [
+      "Worked Example Input: [12, 11, 13, 5, 6, 7]",
+      "Worked Example Output: [5, 6, 7, 11, 12, 13]",
+      "Boundary Empty Input: []",
+      "Boundary Empty Output: []",
+      "Boundary Single Input: [42]",
+      "Boundary Single Output: [42]",
+      "Duplicates Input: [5, 2, 5, 1]",
+      "Duplicates Output: [1, 2, 5, 5]"
+    ]
+  },
+  "doc_expected_block_matches": true,
+  "passed": true
+}

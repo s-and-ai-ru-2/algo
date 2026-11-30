@@ -1,0 +1,4 @@
+Python 3.14.7
+C++ compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+Node v26.13.1
+npm 11.20.0

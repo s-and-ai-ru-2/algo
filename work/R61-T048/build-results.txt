@@ -1,0 +1,9 @@
+Command: python3 work/R61-T048/check.py && npm run build
+Result: PASS. Docusaurus compiled and built both English and Hindi locales successfully.
+
+Evidence:
+- Extracted C++ solution containing code anchor 'solve' directly from docs/dsa-problems/medium/removevomer.md.
+- Compiled C++ solution with Apple clang++ and executed on published worked example and boundary example inputs; stdout matched expected.txt verbatim.
+- Cross-verified execution against Python solution extracted directly from the same article.
+- Negative test verified non-zero failure upon simulated corruption of expected block count.
+- Static HTML generation verified at build/docs/dsa-problems/medium/removevomer-2241c/index.html with all code fences, math formulas, and headings intact.

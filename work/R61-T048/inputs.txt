@@ -1,0 +1,13 @@
+Worked Example (Codeforces 2241C official sample):
+t = 4
+Case 1: n = 4, s = "0000" (1 block, reduces to length 1)
+Case 2: n = 3, s = "110" (2 blocks, terminates at "10" with length 2)
+Case 3: n = 6, s = "110011" (3 blocks, reduces to length 1)
+Case 4: n = 6, s = "101100" (4 blocks, reduces to length 1)
+
+Boundary Example (minimal lengths and block transitions):
+t = 4
+Case 1: n = 1, s = "0" (boundary n = 1 lower limit, empty operation set, length 1)
+Case 2: n = 2, s = "01" (boundary n = 2 minimal 2-block transition, length 2)
+Case 3: n = 2, s = "11" (boundary n = 2 minimal 1-block palindrome, length 1)
+Case 4: n = 3, s = "010" (boundary n = 3 minimal alternating 3-block string, length 1)

@@ -27,6 +27,104 @@ The second line of each test case contains a binary string $s$ of length $n$.
 **Output**
 For each test case, print the minimum possible length of the string $s$ that can be achieved after applying the operation any number of times.
 
+### Examples
+
+#### Worked Example (Official Codeforces Sample)
+
+**Input:**
+```text
+4
+4
+0000
+3
+110
+6
+110011
+6
+101100
+```
+
+**Output:**
+```text
+1
+2
+1
+1
+```
+
+#### Boundary Example (Minimal Lengths and Block Variations)
+
+**Input:**
+```text
+4
+1
+0
+2
+01
+2
+11
+3
+010
+```
+
+**Output:**
+```text
+1
+2
+1
+1
+```
+
+### Trace, Intermediate States, and Contract Invariants
+
+#### Step-by-Step Derivation of Worked Cases
+
+1. **Testcase 1 (`n = 4, s = "0000"`):**
+   - **Block Structure:** 1 block (`["0000"]`).
+   - **Intermediate Reductions:** The entire string of length 4 is a palindrome. Deleting `'0'` produces `"000"`, then `"00"`, then `"0"`.
+   - **State Transition:** `"0000"` $\to$ `"000"` $\to$ `"00"` $\to$ `"0"`.
+   - **Result:** Terminating length `1`.
+
+2. **Testcase 2 (`n = 3, s = "110"`):**
+   - **Block Structure:** 2 blocks (`["11", "0"]`).
+   - **Intermediate Reductions:** The only palindrome of length $\ge 2$ is `"11"`. Deleting one `'1'` gives `"10"`.
+   - **State Transition:** `"110"` $\to$ `"10"`.
+   - **Analysis:** In `"10"`, neither `"10"` nor any substring is a palindrome of length $\ge 2$. No further legal operation exists.
+   - **Result:** Terminating length `2`.
+
+3. **Testcase 3 (`n = 6, s = "110011"`):**
+   - **Block Structure:** 3 blocks (`["11", "00", "11"]`).
+   - **Intermediate Reductions:** Central block `"00"` is palindromic. Deleting one `'0'` gives `"11011"`. The whole string `"11011"` is a palindrome of length 5. Deleting the central `'0'` produces `"1111"`, which reduces to `"1"`.
+   - **State Transition:** `"110011"` $\to$ `"11011"` $\to$ `"1111"` $\to$ `"111"` $\to$ `"11"` $\to$ `"1"`.
+   - **Result:** Terminating length `1`.
+
+4. **Testcase 4 (`n = 6, s = "101100"`):**
+   - **Block Structure:** 4 blocks (`["1", "0", "11", "00"]`).
+   - **Intermediate Reductions:** Substring `"101"` (indices 0..2) is an odd palindrome of length 3. Deleting the first `'1'` produces `"01100"`. Then substring `"0110"` is a palindrome of length 4; deleting an endpoint `'0'` produces `"1100"`, which merges blocks and reduces down to a single character `"0"`.
+   - **State Transition:** `"101100"` $\to$ `"01100"` $\to$ `"1100"` $\to$ `"100"` $\to$ `"00"` $\to$ `"0"`.
+   - **Result:** Terminating length `1`.
+
+#### Boundary Analysis and Contract Invariants
+
+- **Lower-Bound String Length ($n = 1$, `s = "0"`):**
+  The problem contract specifies $1 \le n \le 100$. When $n = 1$, no substring of length $\ge 2$ exists, so the set of legal operations is empty ($\emptyset$). However, because the string length is already 1, zero operations are required to achieve the minimum length of `1`.
+- **Minimal 2-Block String ($n = 2$, `s = "01"`):**
+  Has 2 blocks. Neither `"01"` nor any substring forms a palindrome of length $\ge 2$. No operations can be applied, leaving the string permanently stuck at length `2`.
+- **Minimal Reducible String ($n = 2$, `s = "11"`):**
+  Has 1 block. The entire string is a palindrome of length 2. Exactly one deletion reduces it to `"1"` (length `1`).
+- **Minimal Alternating 3-Block String ($n = 3$, `s = "010"`):**
+  Has 3 blocks. The entire string is an odd palindrome of length 3. Deleting the center `'1'` produces `"00"`, which collapses to `"0"` (length `1`). Alternatively, deleting an outer `'0'` produces `"10"`.
+
+#### Common Misconceptions vs. Source Contract
+
+1. **The Greedy Trap on Alternating Substrings:**
+   A common misconception is that *any* palindrome deletion will lead to the optimal minimum length. For instance, in an alternating string such as `s = "0101"` (4 blocks):
+   - If a player naively chooses palindrome `"010"` and deletes the *middle* character `'1'`, the string collapses to `"001"` (2 blocks). The only remaining palindrome is `"00"`, which shrinks to `"01"` (2 blocks, length 2), leaving the player trapped at length 2.
+   - However, the problem statement asks for the *minimum possible length achievable after applying operations any number of times* (i.e., optimal sequence of choices). By deleting the *first* `'0'` of `"010"`, the string becomes `"101"`, which is a palindrome of length 3. Deleting the center `'0'` yields `"11"`, which then reduces to `"1"` (length 1).
+   - Hence, $\ge 3$ blocks always permit a sequence reaching length 1; greedy center-deletion is suboptimal, but optimal boundary-block consumption guarantees 1.
+2. **Total Operation vs. Empty Operation Set:**
+   The problem mapping $f(s) \to \text{length} \in \{1, 2\}$ is a total function across all valid inputs ($1 \le n \le 100$). An empty operation set ($\emptyset$) occurs when no palindrome of length $\ge 2$ exists (e.g., $n = 1$ with `"0"` vs. $n = 2$ with `"01"`). Notice that an empty operation set does not imply a single uniform output: $n=1$ yields `1` while $n=2$ (`"01"`) yields `2`, contrasting the absence of applicable transitions from the terminating size.
+
 ---
 
 ## Approaches:

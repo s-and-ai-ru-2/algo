@@ -108,16 +108,22 @@ Each linkage method produces different cluster shapes, and the choice of linkage
 ### Dependencies
 Ensure you have the following libraries installed:
 ```bash
-pip install scipy matplotlib
+pip install numpy scipy matplotlib
 ```
 
 #### Python Implementation 
 
-```
+The example uses **Euclidean distance** and **single linkage**. `pdist` computes the condensed pairwise Euclidean distances, and `linkage` repeatedly merges the two clusters with the smallest single-link distance (the minimum distance between their members). The threshold is a distance cut through the resulting hierarchy.
+
+#### Original worked example
+
+Each row below is one 2D point. There are seven points, so a complete agglomerative tree has six merges. Some candidate distances are tied; the sorted merge heights are stable even if an implementation chooses a different order for tied merges.
+
+```python
 import numpy as np
-from scipy.cluster.hierarchy import dendrogram, linkage, fcluster
-from scipy.spatial.distance import pdist
 import matplotlib.pyplot as plt
+from scipy.cluster.hierarchy import dendrogram, fcluster, linkage
+from scipy.spatial.distance import pdist
 
 # Sample data (2D points)
 data = np.array([
@@ -130,34 +136,88 @@ data = np.array([
     [8, 9]
 ])
 
-# Step 1: Compute the pairwise distance matrix
-distance_matrix = pdist(data)
+# Step 1: Compute condensed pairwise Euclidean distances.
+distance_matrix = pdist(data, metric="euclidean")
 
-# Step 2: Perform hierarchical clustering using a specified linkage method
-Z = linkage(distance_matrix, method='single')  # Options: 'single', 'complete', 'average', 'ward'
+# Step 2: Build the hierarchy with single linkage.
+Z = linkage(distance_matrix, method="single")
 
-# Step 3: Visualize the clustering as a dendrogram
+# The six merge heights show how far apart the joined clusters were.
+merge_distances = sorted(round(float(distance), 3) for distance in Z[:, 2])
+print("Sorted merge distances:", merge_distances)
+
+# A cut at 2.5 is below the final merge at about 2.828.
+threshold = 2.5
+cluster_ids = fcluster(Z, t=threshold, criterion="distance")
+clusters = {}
+for point_number, cluster_id in enumerate(cluster_ids, start=1):
+    clusters.setdefault(int(cluster_id), []).append(point_number)
+
+print(f"Clusters at threshold {threshold}:")
+for points in sorted(clusters.values(), key=lambda group: group[0]):
+    print(f"Points {points}")
+
+# Visualize the same hierarchy and threshold-based assignments.
 plt.figure(figsize=(10, 7))
-dendrogram(Z, labels=[f'Point {i+1}' for i in range(len(data))])
+dendrogram(Z, labels=[f"Point {i + 1}" for i in range(len(data))])
 plt.title("Hierarchical Clustering Dendrogram")
 plt.xlabel("Data Points")
 plt.ylabel("Distance")
 plt.show()
 
-# Step 4: Extract clusters by setting a threshold
-threshold = 3  # Adjust threshold based on dataset and desired cluster separation
-clusters = fcluster(Z, threshold, criterion='distance')
-
-print("Cluster Assignments:", clusters)
-
-# Optional: Scatter plot of clustered data
+# Optional: Scatter plot of the clustered data
 plt.figure(figsize=(8, 5))
-plt.scatter(data[:, 0], data[:, 1], c=clusters, cmap='rainbow', s=100)
+plt.scatter(data[:, 0], data[:, 1], c=cluster_ids, cmap='rainbow', s=100)
 plt.title("Hierarchical Clustering - Clustered Data Points")
 plt.xlabel("X-axis")
 plt.ylabel("Y-axis")
 plt.show()
 ```
 
+Expected output:
+
+```text
+Sorted merge distances: [1.0, 1.414, 1.414, 1.414, 2.236, 2.828]
+Clusters at threshold 2.5:
+Points [1, 2, 3]
+Points [4, 5, 6, 7]
+```
+
+For example, Points 5 and 7 are one unit apart and merge first. Point 6 is √2 from that cluster, and Point 4 is √5 from Point 6. On the other side, Points 1 and 2 are √2 apart, then Point 3 joins their cluster at the same height. The two larger groups finally connect at √8 ≈ 2.828, so a cut at 2.5 leaves the two clusters shown above.
+
+#### Boundary example: two observations at the cut distance
+
+Two observations are the smallest input for a linkage merge. Their only Euclidean distance is 3. At 2.99 the cut is below the merge and leaves two singletons; at exactly 3 the merge is included by SciPy's distance criterion.
+
+```python
+import numpy as np
+from scipy.cluster.hierarchy import fcluster, linkage
+from scipy.spatial.distance import pdist
+
+data = np.array([[0.0], [3.0]])
+distances = pdist(data, metric="euclidean")
+tree = linkage(distances, method="single")
+
+def groups_at(threshold):
+    labels = fcluster(tree, t=threshold, criterion="distance")
+    groups = {}
+    for point_number, label in enumerate(labels, start=1):
+        groups.setdefault(int(label), []).append(point_number)
+    return sorted(groups.values(), key=lambda group: group[0])
+
+print("Pairwise distance:", round(float(distances[0]), 1))
+print("Merge distance:", round(float(tree[0, 2]), 1))
+print("Clusters at threshold 2.99:", groups_at(2.99))
+print("Clusters at threshold 3.0:", groups_at(3.0))
+```
+
+Expected output:
+
+```text
+Pairwise distance: 3.0
+Merge distance: 3.0
+Clusters at threshold 2.99: [[1], [2]]
+Clusters at threshold 3.0: [[1, 2]]
+```
 
 

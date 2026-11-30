@@ -59,13 +59,17 @@ from typing import List, Tuple
 def calculate_wait_times(processes: List[Tuple[int, int, int]]) -> List[int]:
     """
     Calculate the waiting times for a list of processes given their burst times and deadlines.
+    Each process is represented as (process_id, burst_time, deadline).
     """
-    # Sort processes by deadline
-    processes.sort(key=lambda x: x[2])  # Sort by deadline
+    # Sort processes by deadline (earliest deadline first)
+    processes.sort(key=lambda x: x[2])
     n = len(processes)
+    if n == 0:
+        return []
     wait_times = [0] * n
     
     for i in range(1, n):
+        # Accumulate previous process burst time and its waiting time
         wait_times[i] = processes[i - 1][1] + wait_times[i - 1]
     
     return wait_times
@@ -81,34 +85,44 @@ def calculate_avg_turnaround_time(turnaround_times: List[int]) -> float:
     """
     Calculate the average turnaround time for a list of processes.
     """
+    if not turnaround_times:
+        return 0.0
     return sum(turnaround_times) / len(turnaround_times)
 
 def calculate_avg_wait_time(wait_times: List[int]) -> float:
     """
     Calculate the average waiting time for a list of processes.
     """
+    if not wait_times:
+        return 0.0
     return sum(wait_times) / len(wait_times)
 
 if __name__ == "__main__":
-    processes = [(1, 3, 4), (2, 2, 2), (3, 1, 3)]  # List of (process_id, burst_time, deadline)
-
-    # Calculate waiting times and turnaround times
+    # 1. Worked Example
+    processes = [(1, 3, 4), (2, 2, 2), (3, 1, 3)]  # (process_id, burst_time, deadline)
     wait_times = calculate_wait_times(processes)
     turnaround_times = calculate_turnaround_times(processes, wait_times)
-
-    # Calculate average waiting time and average turnaround time
     avg_wait_time = calculate_avg_wait_time(wait_times)
     avg_turnaround_time = calculate_avg_turnaround_time(turnaround_times)
 
-    # Display process details and calculated times
     print("Process ID\tBurst Time\tDeadline\tWaiting Time\tTurnaround Time")
     for i, (process_id, burst_time, deadline) in enumerate(processes):
         print(f"{process_id}\t\t{burst_time}\t\t{deadline}\t\t{wait_times[i]}\t\t{turnaround_times[i]}")
     
-    # Display averages
-    print(f"Average waiting time = {avg_wait_time}")
-    print(f"Average turnaround time = {avg_turnaround_time}")
+    print(f"Average waiting time = {avg_wait_time:.2f}")
+    print(f"Average turnaround time = {avg_turnaround_time:.2f}")
 
+    # 2. Boundary Example 1: Single process
+    single_proc = [(1, 5, 10)]
+    w_single = calculate_wait_times(single_proc)
+    t_single = calculate_turnaround_times(single_proc, w_single)
+    print(f"Boundary Single: Wait = {w_single}, Turnaround = {t_single}")
+
+    # 3. Boundary Example 2: Empty process list
+    empty_proc: List[Tuple[int, int, int]] = []
+    w_empty = calculate_wait_times(empty_proc)
+    t_empty = calculate_turnaround_times(empty_proc, w_empty)
+    print(f"Boundary Empty: Wait = {w_empty}, Turnaround = {t_empty}")
 ```
 
 ## Explanation of the Code
@@ -117,16 +131,38 @@ if __name__ == "__main__":
     - Average Times: The average waiting time and average turnaround time are calculated by taking the sum of the respective times and dividing by the total number of processes.
 
 ## Example Output
-For the input where processes are [(1, 3, 4), (2, 2, 2), (3, 1, 3)], the output is as follows:
-```bash
-Process ID    Burst Time    Deadline    Waiting Time    Turnaround Time
-2             2             2           0               2
-3             1             3           2               3
-1             3             4           5               8
-
-Average waiting time = 2.33
-Average turnaround time = 4.33
+For the input where processes are `[(1, 3, 4), (2, 2, 2), (3, 1, 3)]`, along with the boundary cases:
+```text
+Process ID	Burst Time	Deadline	Waiting Time	Turnaround Time
+2		2		2		0		2
+3		1		3		2		3
+1		3		4		3		6
+Average waiting time = 1.67
+Average turnaround time = 3.67
+Boundary Single: Wait = [0], Turnaround = [5]
+Boundary Empty: Wait = [], Turnaround = []
 ```
+
+## Mutation Analysis and Regression Protection
+
+To protect the implementation against subtle algorithmic regressions, we analyze a one-operation mutant:
+
+- **Correct Operation**:
+  ```python
+  wait_times[i] = processes[i - 1][1] + wait_times[i - 1]
+  ```
+  Process $i$ waits for all preceding processes $(0 \dots i - 1)$ to complete. Its wait time is the completion time of process $i - 1$, which equals `processes[i - 1][1] + wait_times[i - 1]`.
+
+- **One-Operation Mutant**:
+  ```python
+  # Off-by-one index mutant: replaces previous burst time with current burst time
+  wait_times[i] = processes[i][1] + wait_times[i - 1]
+  ```
+- **Distinguishing Test**:
+  - In the worked example, process 2 runs first (`burst = 2`). Process 3 arrives and must wait for process 2 to finish (`wait = 2`).
+  - Under the mutant, process 3 computes `wait_times[1] = processes[1][1] + wait_times[0] = 1 + 0 = 1`.
+  - The mutant incorrectly produces waiting times `[0, 1, 4]` instead of `[0, 2, 5]`.
+  - The test suite in `work/R61-T040/check.py` asserts the exact waiting time sequence and detects this mutation immediately, ensuring the contract cannot regress silently.
 
 ## Time and Space Complexity
     - Time Complexity: The time complexity is O(n log n) due to the sorting of processes, where n is the number of processes.

@@ -64,6 +64,82 @@ sample = reservoir_sampling(data_stream, 5)
 print("Random sample:", sample)
 ```
 
+### Resource Behaviour: a Small Experiment
+
+The example above prints a different sample on every run. The script below runs the same `reservoir_sampling` function with a fixed seed, so the output can be reproduced (CPython 3), and then measures how much work and memory Algorithm R actually uses.
+
+```python
+import random
+import tracemalloc
+
+# reservoir_sampling() is the Algorithm R function defined above
+
+# 1. The article's example, seeded so the output can be reproduced
+random.seed(42)
+data_stream = range(1, 100001)  # Numbers 1 to 100000
+sample = reservoir_sampling(data_stream, 5)
+print("Random sample:", sample)
+
+# 2. Boundary examples
+print("Stream shorter than k:", reservoir_sampling([10, 20, 30], 5))
+print("k = 0:", reservoir_sampling(range(100), 0))
+
+# 3. Time: count the random numbers drawn
+calls = 0
+real_randint = random.randint
+
+def counting_randint(a, b):
+    global calls
+    calls += 1
+    return real_randint(a, b)
+
+random.randint = counting_randint
+reservoir_sampling(range(1, 100001), 5)
+random.randint = real_randint
+print("randint calls for n=100000, k=5:", calls)
+
+# 4. Space: peak memory while sampling 1,000,000 items
+def peak_kib(make_stream):
+    tracemalloc.start()
+    reservoir_sampling(make_stream(), 5)
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    return peak / 1024
+
+streamed = peak_kib(lambda: (x for x in range(1, 1_000_001)))
+materialized = peak_kib(lambda: list(range(1, 1_000_001)))
+print("Generator stream peak under 64 KiB:", streamed < 64)
+print("Materialized list peak over 30 MiB:", materialized > 30 * 1024)
+
+# 5. Uniformity: pick k=2 of 0..9, repeated 10,000 times
+random.seed(7)
+counts = [0] * 10
+for _ in range(10000):
+    for item in reservoir_sampling(range(10), 2):
+        counts[item] += 1
+print("Times each of 0..9 was picked (expected about 2000):", counts)
+```
+
+Output:
+
+```text
+Random sample: [18152, 22772, 29552, 59712, 55457]
+Stream shorter than k: [10, 20, 30]
+k = 0: []
+randint calls for n=100000, k=5: 99995
+Generator stream peak under 64 KiB: True
+Materialized list peak over 30 MiB: True
+Times each of 0..9 was picked (expected about 2000): [1972, 2046, 1974, 1988, 2035, 2012, 2014, 1995, 1978, 1986]
+```
+
+What the experiment shows:
+
+- **Worked example.** With `random.seed(42)`, sampling 5 items from `range(1, 100001)` returns `[18152, 22772, 29552, 59712, 55457]`. Without a seed, the five numbers change on every run, but there are always exactly `k = 5` of them.
+- **Time is O(n).** The loop visits every item once. The first `k` items are copied with no random number, and every later item costs exactly one `randint` call, so `n - k = 100000 - 5 = 99995` calls.
+- **Space is O(k), not O(n).** The function keeps only `reservoir`, a list of at most `k` items. Fed by a generator, which produces one item at a time, peak memory for a million-item stream stays below 64 KiB. If the caller first builds `list(range(1_000_000))`, peak memory goes above 30 MiB. That cost comes from the caller copying the stream into a list, not from the algorithm.
+- **Boundary cases.** If the stream has fewer than `k` items, every item is kept (`[10, 20, 30]`). With `k = 0` the reservoir stays empty, because `i < 0` and `j < 0` are never true.
+- **Uniformity.** Picking `k = 2` of 10 items gives each item probability `k/n = 0.2`. Over 10,000 runs the expected count is 2000, and every observed count lies between 1972 and 2046.
+
 ### Implementation in C
 
 ```c

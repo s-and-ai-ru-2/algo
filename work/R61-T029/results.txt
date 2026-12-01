@@ -1,0 +1,30 @@
+== original article example (unseeded) ==
+printed 5 items, all within 1..100000: True
+
+== experiment expected (article) ==
+Random sample: [18152, 22772, 29552, 59712, 55457]
+Stream shorter than k: [10, 20, 30]
+k = 0: []
+randint calls for n=100000, k=5: 99995
+Generator stream peak under 64 KiB: True
+Materialized list peak over 30 MiB: True
+Times each of 0..9 was picked (expected about 2000): [1972, 2046, 1974, 1988, 2035, 2012, 2014, 1995, 1978, 1986]
+
+== experiment actual ==
+Random sample: [18152, 22772, 29552, 59712, 55457]
+Stream shorter than k: [10, 20, 30]
+k = 0: []
+randint calls for n=100000, k=5: 99995
+Generator stream peak under 64 KiB: True
+Materialized list peak over 30 MiB: True
+Times each of 0..9 was picked (expected about 2000): [1972, 2046, 1974, 1988, 2035, 2012, 2014, 1995, 1978, 1986]
+
+== mutant randint(0, i - 1) ==
+exit=1 error=ValueError: empty range in randrange(0, 0)
+Random sample: [18153, 22773, 29553, 59713, 55458]
+Stream shorter than k: [10, 20, 30]
+
+== tools ==
+Python 3.13.18
+
+RESULT: PASS

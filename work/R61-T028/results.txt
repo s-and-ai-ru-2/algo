@@ -1,0 +1,35 @@
+== expected (article) ==
+"nlaebolko": b=1 a=1 l=2 o=2 n=1 -> min(1, 1, 1, 1, 1) = 1
+"loonbalxballpoon": b=2 a=2 l=4 o=4 n=2 -> min(2, 2, 2, 2, 2) = 2
+"leetcode": b=0 a=0 l=1 o=1 n=0 -> min(0, 0, 0, 0, 0) = 0
+"balon": b=1 a=1 l=1 o=1 n=1 -> min(1, 1, 0, 0, 1) = 0
+"b": b=1 a=0 l=0 o=0 n=0 -> min(1, 0, 0, 0, 0) = 0
+
+== actual ==
+"nlaebolko": b=1 a=1 l=2 o=2 n=1 -> min(1, 1, 1, 1, 1) = 1
+"loonbalxballpoon": b=2 a=2 l=4 o=4 n=2 -> min(2, 2, 2, 2, 2) = 2
+"leetcode": b=0 a=0 l=1 o=1 n=0 -> min(0, 0, 0, 0, 0) = 0
+"balon": b=1 a=1 l=1 o=1 n=1 -> min(1, 1, 0, 0, 1) = 0
+"b": b=1 a=0 l=0 o=0 n=0 -> min(1, 0, 0, 0, 0) = 0
+
+== mutant (no / 2) ==
+"nlaebolko": b=1 a=1 l=2 o=2 n=1 -> min(1, 1, 1, 1, 1) = 1
+"loonbalxballpoon": b=2 a=2 l=4 o=4 n=2 -> min(2, 2, 2, 2, 2) = 2
+"leetcode": b=0 a=0 l=1 o=1 n=0 -> min(0, 0, 0, 0, 0) = 0
+"balon": b=1 a=1 l=1 o=1 n=1 -> min(1, 1, 0, 0, 1) = 1
+"b": b=1 a=0 l=0 o=0 n=0 -> min(1, 0, 0, 0, 0) = 0
+
+== Java on "BALLOON" ==
+exit 1
+Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index -31 out of bounds for length 26
+
+== Python / JavaScript on "BALLOON" ==
+0 / 0
+
+== tools ==
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+openjdk version "21.0.13.1" 2026-11-17
+node v22.23.5
+Python 3.13.18
+
+RESULT: PASS

@@ -167,3 +167,73 @@ var maxNumberOfBalloons = function(text) {
 
   </TabItem>
 </Tabs>
+
+---
+
+## Worked Examples and a Common Pitfall
+
+### Running the examples
+
+The driver below uses the C++ `Solution` above. For each input it prints the counts of the five letters that matter, the limiting value for each one (`l` and `o` divided by 2), and the answer.
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+// ... paste the C++ Solution class from above here ...
+
+void show(const string& text) {
+    int b = 0, a = 0, l = 0, o = 0, n = 0;
+    for (char c : text) {
+        if (c == 'b') b++;
+        if (c == 'a') a++;
+        if (c == 'l') l++;
+        if (c == 'o') o++;
+        if (c == 'n') n++;
+    }
+    Solution s;
+    cout << "\"" << text << "\": b=" << b << " a=" << a << " l=" << l
+         << " o=" << o << " n=" << n << " -> min(" << b << ", " << a
+         << ", " << l / 2 << ", " << o / 2 << ", " << n << ") = "
+         << s.maxNumberOfBalloons(text) << endl;
+}
+
+int main() {
+    show("nlaebolko");          // Example 1
+    show("loonbalxballpoon");   // Example 2
+    show("leetcode");           // Example 3
+    show("balon");              // boundary: every letter present, but only one l and one o
+    show("b");                  // boundary: shortest valid input
+    return 0;
+}
+```
+
+Output:
+
+```text
+"nlaebolko": b=1 a=1 l=2 o=2 n=1 -> min(1, 1, 1, 1, 1) = 1
+"loonbalxballpoon": b=2 a=2 l=4 o=4 n=2 -> min(2, 2, 2, 2, 2) = 2
+"leetcode": b=0 a=0 l=1 o=1 n=0 -> min(0, 0, 0, 0, 0) = 0
+"balon": b=1 a=1 l=1 o=1 n=1 -> min(1, 1, 0, 0, 1) = 0
+"b": b=1 a=0 l=0 o=0 n=0 -> min(1, 0, 0, 0, 0) = 0
+```
+
+### Common misconception: forgetting that `l` and `o` are needed twice
+
+A frequent mistake is to take `min(count[b], count[a], count[l], count[o], count[n])` without dividing `l` and `o` by 2. That version passes Examples 1 to 3, but it fails on `"balon"`:
+
+| version | `l` term | `o` term | result for `"balon"` |
+|---------|----------|----------|----------------------|
+| correct | `1 / 2 = 0` | `1 / 2 = 0` | `0` |
+| missing `/ 2` | `1` | `1` | `1` (wrong, there is only one `l` and one `o`) |
+
+The integer division is what encodes "balloon needs **two** l's and **two** o's". With `l = 3` you still only get `3 / 2 = 1` word, because the third `l` cannot finish a second word on its own.
+
+### Input contract: lowercase English letters only
+
+The C++ and Java solutions index the counting array with `c - 'a'`, so they rely on the problem's constraint that `text` contains **only lowercase English letters** (LeetCode 1189: `1 <= text.length <= 10^4`).
+
+- An uppercase input such as `"BALLOON"` gives `'B' - 'a' = -31`. In Java that throws `ArrayIndexOutOfBoundsException`. In C++ `vector::operator[]` does no bounds check, so it is **undefined behaviour**. It does not return 0.
+- The Python (`Counter`) and JavaScript versions do not crash on such input, but they are case-sensitive and return `0` for `"BALLOON"`.
+
+If your input can contain other characters, normalise it with `tolower` or skip characters outside `'a'..'z'` before counting.

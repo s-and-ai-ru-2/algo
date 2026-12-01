@@ -1,0 +1,51 @@
+== original example output ==
+Sum from 1 to 5: 7
+Range Sum from 3 to 5: 7
+
+== traced expected ==
+update(3, 5): BITree[3]=5 BITree[4]=5 BITree[8]=5
+update(5, 2): BITree[5]=2 BITree[6]=2 BITree[8]=7
+getSum(5): +BITree[5] -> 2 +BITree[4] -> 7 = 7
+Sum from 1 to 5: 7
+getSum(5): +BITree[5] -> 2 +BITree[4] -> 7 = 7
+getSum(2): +BITree[2] -> 0 = 0
+Range Sum from 3 to 5: 7
+getSum(0): = 0
+Empty prefix: 0
+update(10, 4): BITree[10]=4
+getSum(10): +BITree[10] -> 4 +BITree[8] -> 11 = 11
+Sum from 1 to 10: 11
+
+== traced actual ==
+update(3, 5): BITree[3]=5 BITree[4]=5 BITree[8]=5
+update(5, 2): BITree[5]=2 BITree[6]=2 BITree[8]=7
+getSum(5): +BITree[5] -> 2 +BITree[4] -> 7 = 7
+Sum from 1 to 5: 7
+getSum(5): +BITree[5] -> 2 +BITree[4] -> 7 = 7
+getSum(2): +BITree[2] -> 0 = 0
+Range Sum from 3 to 5: 7
+getSum(0): = 0
+Empty prefix: 0
+update(10, 4): BITree[10]=4
+getSum(10): +BITree[10] -> 4 +BITree[8] -> 11 = 11
+Sum from 1 to 10: 11
+
+== mutant (lowbit=1) output ==
+update(3, 5): BITree[3]=5 BITree[4]=5 BITree[5]=5 BITree[6]=5 BITree[7]=5 BITree[8]=5 BITree[9]=5 BITree[10]=5
+update(5, 2): BITree[5]=7 BITree[6]=7 BITree[7]=7 BITree[8]=7 BITree[9]=7 BITree[10]=7
+getSum(5): +BITree[5] -> 7 +BITree[4] -> 12 +BITree[3] -> 17 +BITree[2] -> 17 +BITree[1] -> 17 = 17
+Sum from 1 to 5: 17
+getSum(5): +BITree[5] -> 7 +BITree[4] -> 12 +BITree[3] -> 17 +BITree[2] -> 17 +BITree[1] -> 17 = 17
+getSum(2): +BITree[2] -> 0 +BITree[1] -> 0 = 0
+Range Sum from 3 to 5: 17
+getSum(0): = 0
+Empty prefix: 0
+update(10, 4): BITree[10]=11
+getSum(10): +BITree[10] -> 11 +BITree[9] -> 18 +BITree[8] -> 25 +BITree[7] -> 32 +BITree[6] -> 39 +BITree[5] -> 46 +BITree[4] -> 51 +BITree[3] -> 56 +BITree[2] -> 56 +BITree[1] -> 56 = 56
+Sum from 1 to 10: 56
+
+== tools ==
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Python 3.13.18
+
+RESULT: PASS
